@@ -1,13 +1,14 @@
 <!doctype html>
 <!-- Copyright (c) 2026 Xishu Contributors | SPDX-License-Identifier: AGPL-3.0-only -->
 <html lang="zh-CN">
-  <head>
+  <head><meta name="application-version" content="0.3.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f5f7f9" />
     <title>矽数 Silicon Numbers · 计算稿纸</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=c4f911bc4488" />
+    <link rel="stylesheet" href="style.css?v=2dbf9ec568b5" />
   </head>
   <body>
     <div class="app">
@@ -16,7 +17,7 @@
           <span class="brand-symbol"
             ><img
               class="brand-logo"
-              src="assets/xishu-calculator-logo.svg"
+              src="assets/xishu-calculator-logo.svg?v=c4f911bc4488"
               alt=""
           /></span>
           <div class="brand-wordmark">
@@ -45,10 +46,10 @@
           ><span class="note-logo" aria-hidden="true"
             ><img
               class="note-logo-light"
-              src="assets/brand-mark.svg"
+              src="assets/brand-mark.svg?v=d7389fd0f749"
               alt="" /><img
               class="note-logo-dark"
-              src="assets/brand-mark-dark.svg"
+              src="assets/brand-mark-dark.svg?v=e692f20a5d42"
               alt=""
           /></span>
         </div>
@@ -89,7 +90,7 @@
             <nav class="project-links" aria-label="开源项目">
               <a
                 class="license-link"
-                href="LICENSE.txt"
+                href="LICENSE.txt?v=0d96a4ff68ad"
                 target="_blank"
                 rel="noopener"
                 title="GNU AGPL 第 3 版"
@@ -97,8 +98,8 @@
               >
               <a
                 class="source-link"
-                href="source.zip"
-                download="xishu-web-VERSION-source.zip"
+                href="https://github.com/BerryWoo/SiliconNumbers/archive/52af51f9ccfc5d21adb129f2b7660d43a6c28b0e.zip"
+                download="xishu-web-0.3.0-source.zip"
                 aria-label="下载本版本源码"
                 title="下载本版本源码"
               >
@@ -182,10 +183,7 @@
                 </div>
               </div>
               <div class="sheet-head-right">
-                <!-- assistant:button -->
-                <button class="outline" data-action="ai-open">
-                  <span class="ai-action-dot" aria-hidden="true"></span> AI 输入</button>
-                <!-- /assistant:button -->
+                <button class="outline" data-action="examples">示例</button>
                 <button
                   class="outline"
                   data-action="guides"
@@ -244,41 +242,7 @@
               ><span>空白处拖动框选算式 · 拖动等号移动 · 右键查看操作</span>
             </div>
           </section>
-          <!-- assistant:panel -->
-          <aside class="ai-panel" id="ai-panel" aria-label="AI 交互" hidden>
-            <div class="ai-panel-head">
-              <div>
-                <b
-                  ><span class="assistant-dot" aria-hidden="true"></span>AI
-                  计算助手</b
-                ><small>文字问答 · 计算 · 修改画布</small>
-              </div>
-              <div>
-                <button data-action="ai-new" title="新对话">新对话</button
-                ><button data-action="ai-close" aria-label="关闭 AI 面板">
-                  ×
-                </button>
-              </div>
-            </div>
-            <div class="ai-chat" id="ai-chat" aria-live="polite"></div>
-            <div class="ai-compose">
-              <small class="ai-privacy"
-                >消息和当前画布内容会发送给已配置的 AI 服务</small
-              ><textarea
-                id="ai-text"
-                maxlength="12000"
-                placeholder="输入明细，或说说想修改画布中的什么…"
-                aria-label="输入给 AI 的内容"
-              ></textarea>
-              <div>
-                <span id="ai-key-hint">Ctrl / ⌘ + Enter 发送 · Enter 换行</span
-                ><button class="primary" data-action="ai-send" id="ai-send">
-                  发送
-                </button>
-              </div>
-            </div>
-          </aside>
-          <!-- /assistant:panel -->
+          
         </div>
         <footer class="footer">
           <span>矽数 <em>／</em> 让数字为你讲述</span
@@ -301,7 +265,7 @@
       <div class="dialog"><div id="modal-content"></div></div>
     </div>
     <div id="toast" role="status" class="toast"></div>
-    <script src="html2canvas.min.js"></script>
+    <script src="html2canvas.min.js?v=e87e55079432"></script>
     <section class="storage-alert" id="storage-notice" role="alert" hidden>
       <span></span> <button id="emergency-export">导出本页副本</button
       ><button id="download-original">下载原件</button>
@@ -316,15 +280,13 @@
         导出旧稿</button
       ><button id="legacy-close">关闭提示</button>
     </section>
-    <script src="messages.js"></script>
-    <script src="i18n.js"></script>
-    <script src="core.js"></script>
-    <script src="model.js"></script>
-    <script src="storage.js"></script>
-    <!-- assistant:scripts -->
-    <script src="plans.js"></script>
-    <script src="assistant.js"></script>
-    <!-- /assistant:scripts -->
-    <script src="app.js"></script>
+    <script src="demo.js?v=025d49493675"></script>
+    <script src="messages.js?v=e76e6f922267"></script>
+    <script src="i18n.js?v=055d17726209"></script>
+    <script src="core.js?v=3ac7cf232fb8"></script>
+    <script src="model.js?v=51e3a8a192c2"></script>
+    <script src="storage.js?v=069a0681d563"></script>
+    
+    <script src="app.js?v=eeae0bfe1e20"></script>
   </body>
 </html>

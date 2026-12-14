@@ -1,8 +1,0 @@
-dist/
-node_modules/
-secrets/
-.env*
-__pycache__/
-*.log
-.DS_Store
-.venv/

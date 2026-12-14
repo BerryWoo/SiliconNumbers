@@ -1,0 +1,23 @@
+{
+  "version": "0.3.0",
+  "license": "AGPL-3.0-only",
+  "hashes": {
+    "app.js": "eeae0bfe1e2012419f18fafb7ea952c95fd4f8fbcb2a419b76ea94583483b17d",
+    "assets/brand-mark-dark.svg": "e692f20a5d42650be662bdcebce4bfd58f01a7575542c8d4b02e21af47b1edee",
+    "assets/brand-mark.svg": "d7389fd0f74935402bdc33987e937b10fe7f2513236c01f49d47beb2ceae8e18",
+    "assets/xishu-calculator-logo.svg": "c4f911bc4488c8084d4c1eb01703b8adc149054158cc1a6d01ad5c6daa5c4f13",
+    "core.js": "3ac7cf232fb89cf2f23a8b77a08589a3aede2d2882d7e7500db4c86bae9b9d31",
+    "favicon.svg": "c4f911bc4488c8084d4c1eb01703b8adc149054158cc1a6d01ad5c6daa5c4f13",
+    "html2canvas.min.js": "e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb",
+    "i18n.js": "055d17726209a0da114facdbd73943b89ec4d2621613d9ee0731d98d4a2e1fe8",
+    "messages.js": "e76e6f9222678179848a4589f0a90d039b79d375304d4b17c6482e1a81fb459c",
+    "model.js": "51e3a8a192c2746a62134ff8311bc53616f89eb3203ff8da65cd8078ee2f609f",
+    "storage.js": "069a0681d563c80797188bd527509b56c8805b8401ed6117e5851cdf71029c52",
+    "style.css": "2dbf9ec568b577e9f0e1d63f600415822c7bc41d416772460256fc65ae2e37d9",
+    "LICENSE.txt": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+    "THIRD_PARTY_NOTICES.txt": "bc1eb4d23fbdf8114b8263a5ad0345ac3969066faad3682f4994cc5b9148b148",
+    ".nojekyll": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "demo.js": "025d49493675856c14ac9363676a5a261a223c01d06268319725aec430d4d51f",
+    "index.html": "09dd0bab85e202ffb718d9b0511500ebafa7663f586c88361a91f05519beee0b"
+  }
+}
