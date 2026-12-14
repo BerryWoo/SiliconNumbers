@@ -1,0 +1,16 @@
+{
+  "name": "xishu-web",
+  "version": "0.3.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "description": "矽数 · 支持联动计算、曲线、注释与可选 AI 的网页版计算稿纸",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node tests/i18n.test.cjs && node tests/core.test.cjs && node tests/calculator.test.cjs && cd ai && node server.test.cjs",
+    "start": "node scripts/serve.mjs",
+    "release": "node scripts/build.mjs --release"
+  }
+}

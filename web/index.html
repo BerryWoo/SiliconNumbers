@@ -1,0 +1,323 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Xishu Contributors | SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f9" />
+    <title>矽数 Silicon Numbers · 计算稿纸</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="rail">
+        <div class="brand">
+          <span class="brand-symbol"
+            ><img
+              class="brand-logo"
+              src="assets/xishu-calculator-logo.svg"
+              alt=""
+          /></span>
+          <div class="brand-wordmark">
+            <span class="brand-mark">矽数</span
+            ><span class="brand-en">SILICON NUMBERS</span>
+          </div>
+        </div>
+        <div class="rail-label">
+          <span class="workspace-prefix">WORKSPACE <span>／</span></span>
+          计算空间
+        </div>
+        <div class="canvas-nav">
+          <div class="canvas-nav-heading">
+            <span>我的画布</span
+            ><span class="canvas-count" id="canvas-count"></span>
+          </div>
+          <button class="canvas-create" data-action="new-canvas">
+            <span>＋</span> 新建画布
+          </button>
+          <nav class="canvas-list" id="canvas-list" aria-label="画布列表"></nav>
+        </div>
+        <div class="rail-note">
+          <span class="note-index">THOUGHTS IN NUMBERS <b>01</b></span>
+          <p>让每一个数字，<br />都看得见来处。</p>
+          <small>计算 · 连接 · 探索</small
+          ><span class="note-logo" aria-hidden="true"
+            ><img
+              class="note-logo-light"
+              src="assets/brand-mark.svg"
+              alt="" /><img
+              class="note-logo-dark"
+              src="assets/brand-mark-dark.svg"
+              alt=""
+          /></span>
+        </div>
+        <div class="rail-bottom">
+          <span class="status-dot"></span> 自动保存于此浏览器
+        </div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">SILICON NUMBERS <span>／</span> WORKSPACE</div>
+            <h1>计算稿纸 <span>／</span> <small>让想法，自由展开</small></h1>
+          </div>
+          <div class="top-actions">
+            <label class="language-picker" title="界面语言">
+              <svg
+                viewBox="0 0 24 24"
+                width="17"
+                height="17"
+                aria-hidden="true"
+                stroke="currentColor"
+                stroke-width="1.6"
+                fill="none"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <ellipse cx="12" cy="12" rx="4" ry="9" />
+                <path d="M3 12h18" />
+              </svg>
+              <select id="language" aria-label="界面语言">
+                <option value="zh-CN" lang="zh-CN">简体中文</option>
+                <option value="zh-TW" lang="zh-TW">繁體中文</option>
+                <option value="en" lang="en">English</option>
+                <option value="ja" lang="ja">日本語</option>
+                <option value="ko" lang="ko">한국어</option>
+                <option value="es" lang="es">Español</option>
+              </select>
+            </label>
+            <nav class="project-links" aria-label="开源项目">
+              <a
+                class="license-link"
+                href="LICENSE.txt"
+                target="_blank"
+                rel="noopener"
+                title="GNU AGPL 第 3 版"
+                >AGPLv3</a
+              >
+              <a
+                class="source-link"
+                href="source.zip"
+                download="xishu-web-VERSION-source.zip"
+                aria-label="下载本版本源码"
+                title="下载本版本源码"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+                >源码
+              </a>
+            </nav>
+            <button
+              class="icon-btn"
+              data-action="help"
+              title="使用指南"
+              aria-label="使用指南"
+            >
+              ?</button
+            ><button
+              class="icon-btn"
+              data-action="settings"
+              title="设置"
+              aria-label="设置"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path d="M4 7h16M4 17h16M8 4v6M16 14v6" />
+                <circle cx="8" cy="7" r="2" fill="currentColor" />
+                <circle cx="16" cy="17" r="2" fill="currentColor" />
+              </svg></button
+            ><button
+              class="share-btn"
+              data-action="share"
+              aria-label="分享 / 导出"
+            >
+              ↗ <span>分享 / 导出</span>
+            </button>
+          </div>
+        </header>
+        <div class="workspace">
+          <section class="sheet-wrap">
+            <div class="sheet-head">
+              <div class="canvas-heading">
+                <h2 id="canvas-title">画布 1</h2>
+                <div class="canvas-title-actions">
+                  <button
+                    class="title-action"
+                    data-action="rename-canvas"
+                    title="重命名画布"
+                    aria-label="重命名画布"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="m5 19 3.5-.7L19 7.8 16.2 5 5.7 15.5 5 19Zm9.8-12.6 2.8 2.8"
+                      />
+                    </svg></button
+                  ><button
+                    class="title-action delete-canvas"
+                    data-action="delete-canvas"
+                    title="删除画布"
+                    aria-label="删除画布"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M5 7h14M9 7V5h6v2m-8 0 .7 12h8.6L17 7M10 10v6m4-6v6"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="sheet-head-right">
+                <button class="outline" data-action="ai-open">
+                  <span class="ai-action-dot" aria-hidden="true"></span> AI 输入</button
+                ><button
+                  class="outline"
+                  data-action="guides"
+                  aria-pressed="false"
+                  title="编辑分栏参考线"
+                >
+                  参考线</button
+                ><button
+                  class="outline"
+                  data-action="insert-note"
+                  aria-pressed="false"
+                  title="在画布空白处插入说明文本框"
+                >
+                  插入文本框</button
+                ><button
+                  class="outline"
+                  data-action="labels"
+                  aria-pressed="false"
+                >
+                  标签编辑
+                </button>
+              </div>
+            </div>
+            <div id="guide-edit-hint" class="guide-edit-hint" hidden>
+              点击画布空白处添加参考线 · 拖动调整 · × 删除 ·
+              完成后隐藏并用于分栏排版
+            </div>
+            <div class="canvas" id="canvas">
+              <div class="canvas-surface" id="surface">
+                <svg id="links" class="links" aria-hidden="true"></svg>
+                <div
+                  id="alignment-guide"
+                  class="alignment-guide"
+                  aria-hidden="true"
+                ></div>
+                <div id="rows"></div>
+                <div
+                  id="selection-box"
+                  class="selection-box"
+                  aria-hidden="true"
+                  hidden
+                ></div>
+                <div id="graphs"></div>
+                <div id="notes"></div>
+                <div id="layout-guides" class="layout-guides" hidden></div>
+                <div
+                  id="context-tools"
+                  class="context-tools"
+                  role="menu"
+                  aria-label="算式操作"
+                ></div>
+              </div>
+            </div>
+            <div class="canvas-footer">
+              <span>⌘ / Ctrl + Z 撤销</span
+              ><span>空白处拖动框选算式 · 拖动等号移动 · 右键查看操作</span>
+            </div>
+          </section>
+          <aside class="ai-panel" id="ai-panel" aria-label="AI 交互" hidden>
+            <div class="ai-panel-head">
+              <div>
+                <b
+                  ><span class="assistant-dot" aria-hidden="true"></span>AI
+                  计算助手</b
+                ><small>文字问答 · 计算 · 修改画布</small>
+              </div>
+              <div>
+                <button data-action="ai-new" title="新对话">新对话</button
+                ><button data-action="ai-close" aria-label="关闭 AI 面板">
+                  ×
+                </button>
+              </div>
+            </div>
+            <div class="ai-chat" id="ai-chat" aria-live="polite"></div>
+            <div class="ai-compose">
+              <small class="ai-privacy"
+                >消息和当前画布内容会发送给已配置的 AI 服务</small
+              ><textarea
+                id="ai-text"
+                maxlength="12000"
+                placeholder="输入明细，或说说想修改画布中的什么…"
+                aria-label="输入给 AI 的内容"
+              ></textarea>
+              <div>
+                <span id="ai-key-hint">Ctrl / ⌘ + Enter 发送 · Enter 换行</span
+                ><button class="primary" data-action="ai-send" id="ai-send">
+                  发送
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+        <footer class="footer">
+          <span>矽数 <em>／</em> 让数字为你讲述</span
+          ><span>SILICON NUMBERS &nbsp;·&nbsp; BY 矽野</span>
+        </footer>
+      </main>
+    </div>
+    <div
+      id="canvas-list-menu"
+      class="context-tools canvas-list-menu"
+      role="menu"
+      aria-label="画布操作"
+    >
+      <button role="menuitem" data-list-action="rename">重命名画布</button
+      ><button role="menuitem" class="context-danger" data-list-action="delete">
+        删除画布
+      </button>
+    </div>
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="dialog"><div id="modal-content"></div></div>
+    </div>
+    <div id="toast" role="status" class="toast"></div>
+    <script src="html2canvas.min.js"></script>
+    <section class="storage-alert" id="storage-notice" role="alert" hidden>
+      <span></span> <button id="emergency-export">导出本页副本</button
+      ><button id="download-original">下载原件</button>
+      <button id="retry-save">重试保存</button
+      ><button id="reload-latest">载入最新版本</button>
+      <button id="rescue-import">导入备份</button>
+    </section>
+    <section class="storage-alert" id="legacy-alert" role="alert" hidden>
+      检测到旧版写入。请导出旧稿并关闭旧页面，核对后再导入。<button
+        id="legacy-download"
+      >
+        导出旧稿</button
+      ><button id="legacy-close">关闭提示</button>
+    </section>
+    <script src="messages.js"></script>
+    <script src="i18n.js"></script>
+    <script src="core.js"></script>
+    <script src="model.js"></script>
+    <script src="storage.js"></script>
+    <script src="plans.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

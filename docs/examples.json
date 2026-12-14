@@ -1,0 +1,260 @@
+{
+  "format": "youshu-workspace",
+  "version": 1,
+  "workspace": {
+    "activeId": "camp",
+    "canvases": [
+      {
+        "id": "camp",
+        "name": "周末露营预算",
+        "state": {
+          "rows": [
+            {
+              "id": "rmeals",
+              "resultId": "meals",
+              "resultLabel": "餐费",
+              "resultLinked": true,
+              "x": 40,
+              "y": 28,
+              "tokens": [
+                {
+                  "id": "people",
+                  "type": "num",
+                  "value": "6",
+                  "label": "人数"
+                },
+                {
+                  "id": "op0",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "meal",
+                  "type": "num",
+                  "value": "85",
+                  "label": "人均餐费"
+                }
+              ]
+            },
+            {
+              "id": "rtents",
+              "resultId": "tents",
+              "resultLabel": "帐篷租金",
+              "resultLinked": true,
+              "x": 40,
+              "y": 132,
+              "tokens": [
+                {
+                  "id": "count",
+                  "type": "num",
+                  "value": "2",
+                  "label": "帐篷数"
+                },
+                {
+                  "id": "op1",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "rent",
+                  "type": "num",
+                  "value": "240",
+                  "label": "每顶租金"
+                }
+              ]
+            },
+            {
+              "id": "rtotal",
+              "resultId": "total",
+              "resultLabel": "总预算",
+              "resultLinked": true,
+              "x": 40,
+              "y": 236,
+              "tokens": [
+                {
+                  "id": "ref2",
+                  "type": "ref",
+                  "source": "meals",
+                  "label": ""
+                },
+                {
+                  "id": "op3",
+                  "type": "op",
+                  "value": "+"
+                },
+                {
+                  "id": "ref4",
+                  "type": "ref",
+                  "source": "tents",
+                  "label": ""
+                },
+                {
+                  "id": "op5",
+                  "type": "op",
+                  "value": "+"
+                },
+                {
+                  "id": "ride",
+                  "type": "num",
+                  "value": "210",
+                  "label": "往返车费"
+                }
+              ]
+            },
+            {
+              "id": "reach",
+              "resultId": "each",
+              "resultLabel": "人均费用",
+              "resultLinked": false,
+              "x": 40,
+              "y": 340,
+              "tokens": [
+                {
+                  "id": "ref6",
+                  "type": "ref",
+                  "source": "total",
+                  "label": ""
+                },
+                {
+                  "id": "op7",
+                  "type": "op",
+                  "value": "÷"
+                },
+                {
+                  "id": "ref8",
+                  "type": "ref",
+                  "source": "people",
+                  "label": ""
+                }
+              ]
+            }
+          ],
+          "notes": [
+            {
+              "id": "trip",
+              "x": 555,
+              "y": 52,
+              "title": "周六出发 · 一晚",
+              "text": "6 人同行，租两顶三人帐篷。\n餐费按人数算，车费大家平摊。"
+            },
+            {
+              "id": "budget",
+              "x": 555,
+              "y": 235,
+              "title": "人均上限 220 元",
+              "text": "试着调高人均餐费，看看每个人最多能多花多少钱。"
+            }
+          ],
+          "settings": {
+            "angle": "rad",
+            "decimals": 2,
+            "dark": false
+          },
+          "guides": [],
+          "graphs": [],
+          "activeRow": null,
+          "selected": null
+        }
+      },
+      {
+        "id": "garden",
+        "name": "花园面积与边长",
+        "state": {
+          "rows": [
+            {
+              "id": "rwidth",
+              "resultId": "width",
+              "resultLabel": "宽",
+              "resultLinked": true,
+              "x": 40,
+              "y": 35,
+              "tokens": [
+                {
+                  "id": "half",
+                  "type": "num",
+                  "value": "20",
+                  "label": "周长的一半"
+                },
+                {
+                  "id": "op9",
+                  "type": "op",
+                  "value": "-"
+                },
+                {
+                  "id": "ref10",
+                  "type": "ref",
+                  "source": "length",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "rarea",
+              "resultId": "area",
+              "resultLabel": "面积",
+              "resultLinked": false,
+              "x": 40,
+              "y": 140,
+              "tokens": [
+                {
+                  "id": "length",
+                  "type": "num",
+                  "value": "8",
+                  "label": "长"
+                },
+                {
+                  "id": "op11",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "ref12",
+                  "type": "ref",
+                  "source": "width",
+                  "label": ""
+                }
+              ]
+            }
+          ],
+          "notes": [
+            {
+              "id": "land",
+              "x": 43,
+              "y": 269,
+              "title": "40 米围栏能围多大？",
+              "text": "长和宽的和固定为 20 米。\n拖动「长」的滑块，观察面积。"
+            },
+            {
+              "id": "peak",
+              "x": 502,
+              "y": 317,
+              "title": "曲线的最高点",
+              "text": "长和宽都是 10 米时，面积最大，刚好是 100 平方米。"
+            }
+          ],
+          "settings": {
+            "angle": "rad",
+            "decimals": 2,
+            "dark": true
+          },
+          "guides": [],
+          "graphs": [
+            {
+              "id": "5tbur40n",
+              "rowId": "rarea",
+              "tokenId": "length",
+              "min": 0,
+              "max": 20,
+              "ymin": 0,
+              "ymax": 110,
+              "x": 468,
+              "y": 25
+            }
+          ],
+          "activeRow": null,
+          "selected": null
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title description">
+  <title id="title">矽数计算器 Logo 提案</title>
+  <desc id="description">深空黑计算器，显示屏中为矽野几何标识，右下角矽蓝等号键。</desc>
+  <rect x="210" y="86" width="604" height="852" rx="92" fill="#11161D"/>
+  <rect x="264" y="150" width="496" height="280" rx="36" fill="#F5F7F9"/>
+  <g transform="translate(409 177) scale(1.22)">
+    <path d="M59 17 H120 L84 52 H26 Q24 52 26 48 L48 25 Q54 17 59 17 Z" fill="#11161D"/>
+    <path d="M26 60 Q24 60 24 66 L24 78 Q24 88 35 94 L151 156 L151 127 L39 64 Q30 59 26 60 Z" fill="#11161D"/>
+    <path d="M57 130 H111 L78 164 Q75 168 68 168 H18 L45 139 Q51 132 57 130 Z" fill="#11161D"/>
+    <path d="M118 61 Q150 69 151 93 V119 L118 101 Z" fill="#11161D"/>
+    <rect x="118" y="17" width="33" height="34" fill="#487FE5"/>
+  </g>
+  <g fill="#303C49">
+    <rect x="264" y="490" width="146" height="104" rx="23"/>
+    <rect x="439" y="490" width="146" height="104" rx="23"/>
+    <rect x="614" y="490" width="146" height="104" rx="23"/>
+    <rect x="264" y="625" width="146" height="104" rx="23"/>
+    <rect x="439" y="625" width="146" height="104" rx="23"/>
+    <rect x="614" y="625" width="146" height="104" rx="23"/>
+    <rect x="264" y="760" width="146" height="104" rx="23"/>
+    <rect x="439" y="760" width="146" height="104" rx="23"/>
+  </g>
+  <rect x="614" y="760" width="146" height="104" rx="23" fill="#487FE5"/>
+  <path d="M665 797h44 M665 827h44" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+</svg>
