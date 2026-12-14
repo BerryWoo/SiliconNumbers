@@ -1,0 +1,260 @@
+{
+  "format": "youshu-workspace",
+  "version": 1,
+  "workspace": {
+    "activeId": "camp",
+    "canvases": [
+      {
+        "id": "camp",
+        "name": "Weekend camping",
+        "state": {
+          "rows": [
+            {
+              "id": "rmeals",
+              "resultId": "meals",
+              "resultLabel": "Food",
+              "resultLinked": true,
+              "x": 40,
+              "y": 28,
+              "tokens": [
+                {
+                  "id": "people",
+                  "type": "num",
+                  "value": "6",
+                  "label": "People"
+                },
+                {
+                  "id": "op0",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "meal",
+                  "type": "num",
+                  "value": "85",
+                  "label": "Meal cost"
+                }
+              ]
+            },
+            {
+              "id": "rtents",
+              "resultId": "tents",
+              "resultLabel": "Tent rental",
+              "resultLinked": true,
+              "x": 40,
+              "y": 132,
+              "tokens": [
+                {
+                  "id": "count",
+                  "type": "num",
+                  "value": "2",
+                  "label": "Tents"
+                },
+                {
+                  "id": "op1",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "rent",
+                  "type": "num",
+                  "value": "240",
+                  "label": "Per tent"
+                }
+              ]
+            },
+            {
+              "id": "rtotal",
+              "resultId": "total",
+              "resultLabel": "Total",
+              "resultLinked": true,
+              "x": 40,
+              "y": 236,
+              "tokens": [
+                {
+                  "id": "ref2",
+                  "type": "ref",
+                  "source": "meals",
+                  "label": ""
+                },
+                {
+                  "id": "op3",
+                  "type": "op",
+                  "value": "+"
+                },
+                {
+                  "id": "ref4",
+                  "type": "ref",
+                  "source": "tents",
+                  "label": ""
+                },
+                {
+                  "id": "op5",
+                  "type": "op",
+                  "value": "+"
+                },
+                {
+                  "id": "ride",
+                  "type": "num",
+                  "value": "210",
+                  "label": "Travel"
+                }
+              ]
+            },
+            {
+              "id": "reach",
+              "resultId": "each",
+              "resultLabel": "Each",
+              "resultLinked": false,
+              "x": 40,
+              "y": 340,
+              "tokens": [
+                {
+                  "id": "ref6",
+                  "type": "ref",
+                  "source": "total",
+                  "label": ""
+                },
+                {
+                  "id": "op7",
+                  "type": "op",
+                  "value": "÷"
+                },
+                {
+                  "id": "ref8",
+                  "type": "ref",
+                  "source": "people",
+                  "label": ""
+                }
+              ]
+            }
+          ],
+          "notes": [
+            {
+              "id": "trip",
+              "x": 555,
+              "y": 52,
+              "title": "Saturday · One night",
+              "text": "Six campers share two tents.\nFood is per person. We split the travel cost."
+            },
+            {
+              "id": "budget",
+              "x": 555,
+              "y": 235,
+              "title": "Limit of ¥220 each",
+              "text": "How much can we spend on food per person and stay within budget?"
+            }
+          ],
+          "settings": {
+            "angle": "rad",
+            "decimals": 2,
+            "dark": false
+          },
+          "guides": [],
+          "graphs": [],
+          "activeRow": null,
+          "selected": null
+        }
+      },
+      {
+        "id": "garden",
+        "name": "Garden area",
+        "state": {
+          "rows": [
+            {
+              "id": "rwidth",
+              "resultId": "width",
+              "resultLabel": "Width",
+              "resultLinked": true,
+              "x": 40,
+              "y": 35,
+              "tokens": [
+                {
+                  "id": "half",
+                  "type": "num",
+                  "value": "20",
+                  "label": "Half perimeter"
+                },
+                {
+                  "id": "op9",
+                  "type": "op",
+                  "value": "-"
+                },
+                {
+                  "id": "ref10",
+                  "type": "ref",
+                  "source": "length",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "rarea",
+              "resultId": "area",
+              "resultLabel": "Area",
+              "resultLinked": false,
+              "x": 40,
+              "y": 140,
+              "tokens": [
+                {
+                  "id": "length",
+                  "type": "num",
+                  "value": "8",
+                  "label": "Length"
+                },
+                {
+                  "id": "op11",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "ref12",
+                  "type": "ref",
+                  "source": "width",
+                  "label": ""
+                }
+              ]
+            }
+          ],
+          "notes": [
+            {
+              "id": "land",
+              "x": 43,
+              "y": 269,
+              "title": "40 m of fencing",
+              "text": "Length and width add up to 20 m. Move the Length slider to see how the area changes."
+            },
+            {
+              "id": "peak",
+              "x": 502,
+              "y": 317,
+              "title": "Peak of the curve",
+              "text": "A square with 10 m sides gives the largest area, 100 m²."
+            }
+          ],
+          "settings": {
+            "angle": "rad",
+            "decimals": 2,
+            "dark": true
+          },
+          "guides": [],
+          "graphs": [
+            {
+              "id": "5tbur40n",
+              "rowId": "rarea",
+              "tokenId": "length",
+              "min": 0,
+              "max": 20,
+              "ymin": 0,
+              "ymax": 110,
+              "x": 468,
+              "y": 25
+            }
+          ],
+          "activeRow": null,
+          "selected": null
+        }
+      }
+    ]
+  }
+}

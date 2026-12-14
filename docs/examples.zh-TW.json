@@ -1,0 +1,260 @@
+{
+  "format": "youshu-workspace",
+  "version": 1,
+  "workspace": {
+    "activeId": "camp",
+    "canvases": [
+      {
+        "id": "camp",
+        "name": "週末露營預算",
+        "state": {
+          "rows": [
+            {
+              "id": "rmeals",
+              "resultId": "meals",
+              "resultLabel": "餐費",
+              "resultLinked": true,
+              "x": 40,
+              "y": 28,
+              "tokens": [
+                {
+                  "id": "people",
+                  "type": "num",
+                  "value": "6",
+                  "label": "人數"
+                },
+                {
+                  "id": "op0",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "meal",
+                  "type": "num",
+                  "value": "85",
+                  "label": "每人餐費"
+                }
+              ]
+            },
+            {
+              "id": "rtents",
+              "resultId": "tents",
+              "resultLabel": "帳篷租金",
+              "resultLinked": true,
+              "x": 40,
+              "y": 132,
+              "tokens": [
+                {
+                  "id": "count",
+                  "type": "num",
+                  "value": "2",
+                  "label": "帳篷數"
+                },
+                {
+                  "id": "op1",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "rent",
+                  "type": "num",
+                  "value": "240",
+                  "label": "每頂租金"
+                }
+              ]
+            },
+            {
+              "id": "rtotal",
+              "resultId": "total",
+              "resultLabel": "總預算",
+              "resultLinked": true,
+              "x": 40,
+              "y": 236,
+              "tokens": [
+                {
+                  "id": "ref2",
+                  "type": "ref",
+                  "source": "meals",
+                  "label": ""
+                },
+                {
+                  "id": "op3",
+                  "type": "op",
+                  "value": "+"
+                },
+                {
+                  "id": "ref4",
+                  "type": "ref",
+                  "source": "tents",
+                  "label": ""
+                },
+                {
+                  "id": "op5",
+                  "type": "op",
+                  "value": "+"
+                },
+                {
+                  "id": "ride",
+                  "type": "num",
+                  "value": "210",
+                  "label": "來回車費"
+                }
+              ]
+            },
+            {
+              "id": "reach",
+              "resultId": "each",
+              "resultLabel": "每人費用",
+              "resultLinked": false,
+              "x": 40,
+              "y": 340,
+              "tokens": [
+                {
+                  "id": "ref6",
+                  "type": "ref",
+                  "source": "total",
+                  "label": ""
+                },
+                {
+                  "id": "op7",
+                  "type": "op",
+                  "value": "÷"
+                },
+                {
+                  "id": "ref8",
+                  "type": "ref",
+                  "source": "people",
+                  "label": ""
+                }
+              ]
+            }
+          ],
+          "notes": [
+            {
+              "id": "trip",
+              "x": 555,
+              "y": 52,
+              "title": "週六出發 · 住一晚",
+              "text": "6 人同行，租兩頂三人帳篷。\n餐費按人數算，車費大家平分。"
+            },
+            {
+              "id": "budget",
+              "x": 555,
+              "y": 235,
+              "title": "每人上限 220 元",
+              "text": "試著調高每人餐費，看看每個人最多還能多花多少錢。"
+            }
+          ],
+          "settings": {
+            "angle": "rad",
+            "decimals": 2,
+            "dark": false
+          },
+          "guides": [],
+          "graphs": [],
+          "activeRow": null,
+          "selected": null
+        }
+      },
+      {
+        "id": "garden",
+        "name": "花園面積與邊長",
+        "state": {
+          "rows": [
+            {
+              "id": "rwidth",
+              "resultId": "width",
+              "resultLabel": "寬",
+              "resultLinked": true,
+              "x": 40,
+              "y": 35,
+              "tokens": [
+                {
+                  "id": "half",
+                  "type": "num",
+                  "value": "20",
+                  "label": "周長的一半"
+                },
+                {
+                  "id": "op9",
+                  "type": "op",
+                  "value": "-"
+                },
+                {
+                  "id": "ref10",
+                  "type": "ref",
+                  "source": "length",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "rarea",
+              "resultId": "area",
+              "resultLabel": "面積",
+              "resultLinked": false,
+              "x": 40,
+              "y": 140,
+              "tokens": [
+                {
+                  "id": "length",
+                  "type": "num",
+                  "value": "8",
+                  "label": "長"
+                },
+                {
+                  "id": "op11",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "ref12",
+                  "type": "ref",
+                  "source": "width",
+                  "label": ""
+                }
+              ]
+            }
+          ],
+          "notes": [
+            {
+              "id": "land",
+              "x": 43,
+              "y": 269,
+              "title": "40 公尺的圍籬能圍多大？",
+              "text": "長與寬的和固定為 20 公尺。\n拖曳「長」的滑桿，觀察面積。"
+            },
+            {
+              "id": "peak",
+              "x": 502,
+              "y": 317,
+              "title": "曲線的最高點",
+              "text": "長與寬都是 10 公尺時，面積最大，剛好是 100 平方公尺。"
+            }
+          ],
+          "settings": {
+            "angle": "rad",
+            "decimals": 2,
+            "dark": true
+          },
+          "guides": [],
+          "graphs": [
+            {
+              "id": "5tbur40n",
+              "rowId": "rarea",
+              "tokenId": "length",
+              "min": 0,
+              "max": 20,
+              "ymin": 0,
+              "ymax": 110,
+              "x": 468,
+              "y": 25
+            }
+          ],
+          "activeRow": null,
+          "selected": null
+        }
+      }
+    ]
+  }
+}

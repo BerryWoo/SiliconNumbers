@@ -1,95 +1,103 @@
-# 矽数 · Silicon Numbers
+# Silicon Numbers · 矽数
 
-矽数是一张可联动计算的网页稿纸。双击数字修改原值，拖动结果建立引用，右键数字试用滑块或绘制曲线。可以在同一张稿纸上添加说明和参考线，框选多行排版，导出 JSON、PNG 或打印。
+**English** · [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Español](docs/README.es.md)
 
-## 六个人露营，每人要花多少钱？
+Silicon Numbers is a browser-based math canvas. Drag a result into another expression to link them, then change one number and watch the rest update. Add notes, arrange related rows with guides, plot a curve, or export your work as JSON, PNG or PDF.
 
-六个人一起出发，人均餐费 85 元，租两顶帐篷共 480 元，往返车费 210 元。单击第三行的 **1200**，连线会告诉你，最后一行用这个总预算算出了人均 **200 元**。
+![Weekend camping budget. The selected total of 1200 feeds the last row, which divides it by six.](docs/images/en/budget.png)
 
-![周末露营预算。选中第三行总预算 1200，连线指向第四行，人均费用为 200 元。](docs/images/budget.png)
+## Quick start
 
-上图和下面的操作截图都来自矽数网页版。想自己试试，可以下载 [两张示例画布](docs/examples.json)，在「设置 → 导入画布备份」中选择这个文件。**导入会替换当前浏览器在这个地址下的全部画布**，建议在单独的浏览器配置中体验，或先导出所有画布。
+With Node.js 22 or later and a browser that supports IndexedDB, run these commands from a terminal.
 
-### 用滑块试算餐费
+```bash
+git clone https://github.com/BerryWoo/SiliconNumbers.git
+cd SiliconNumbers
+npm start
+```
 
-如果每人最多花 220 元，餐费可以提高到多少？右键第一行的 **85**，选「滑块」，勾选「按整数调整」，把数值拖到 **105**。
+Open [Silicon Numbers locally](http://127.0.0.1:4173/). The app starts in Simplified Chinese. **Select the globe at the top and choose English.** The links above switch the language of this guide independently.
 
-| 选择「滑块」 | 预览 105 元的人均餐费 |
+Already downloaded a ZIP? Run `npm start` in the source folder with `package.json`, or `node start.mjs` in the ready-to-run folder. Both serve a local static site. If the port is busy, use `PORT=4174 npm start` or `PORT=4174 node start.mjs`. The source launcher rebuilds `dist/web/` on startup, so keep personal files elsewhere.
+
+### Try it without importing anything
+
+1. On the demo canvas, double-click **96**, enter **50** and press Enter. The first result becomes **60** and both shares update. Press Ctrl+Z or Command+Z to undo.
+2. Choose **New canvas**, click a blank spot and enter `1000000000000+1`. Press Enter to get `1000000000001`. Change the angle unit and decimal places in **Settings**.
+3. Drag a result to another row or right-click it and choose **Link to new expression**. Right-click a broken link to choose a new source.
+4. Save a JSON backup with **Settings → Export all**. For an image, choose **Share / Export → Save PNG**.
+
+## How much does a camping trip cost per person?
+
+Six campers budget 85 yuan each for food, 480 yuan for two tents and 210 yuan for travel. Click **1200** in the third row. The line shows where the last row gets its total before dividing it by six. Each person pays **200 yuan**.
+
+> **Importing replaces every canvas stored for this site in this browser.** Export all canvases first or use a separate browser profile.
+
+Download the [two example canvases](docs/examples.en.json) and open the JSON file with **Settings → Import backup**. These screenshots were captured in the web app using that file.
+
+### What if each camper can spend 220 yuan?
+
+Right-click **85** in the first row, choose **Slider**, turn on **Whole numbers only** and move the slider to **105**.
+
+| Open the slider | Preview 105 yuan per person |
 | --- | --- |
-| ![右键单击 85 打开菜单，选择滑块。](docs/images/menu.png) | ![用滑块探索窗口中按整数调整，数值为 105。](docs/images/slider.png) |
+| ![The menu for 85 with Slider highlighted.](docs/images/en/menu.png) | ![The slider dialog with 105 selected and Whole numbers only checked.](docs/images/en/slider.png) |
 
-餐费会从 510 元变成 630 元，总预算随之变成 1320 元，人均正好 **220 元**。选「完成」保留新值，按 Esc 取消这次试算。
+Food rises from 510 to 630 yuan. The total becomes 1320 yuan, exactly **220 yuan per person**. Select **Done** to keep the change or press Esc to cancel.
 
-### 用曲线找出花园的最大面积
+### How much garden can 40 metres of fencing enclose?
 
-切换到「花园面积与边长」。40 米围栏围成一个矩形，长与宽的和是 20 米。图中长 8 米、宽 12 米，面积是 96 平方米。双击第二行的 **8**，改成 **10**，宽也会变成 10 米，面积达到最大值 **100 平方米**。
+Open **Garden area**. The length and width of the rectangle must add up to 20 m. At 8 m by 12 m, the area is 96 m². Double-click **8** in the second row and change it to **10**. The width also becomes 10 m, giving the largest possible area of **100 m²**.
 
-![深色画布。宽度的引用连到面积算式，右侧曲线在边长 10 米处达到峰值。](docs/images/area.png)
+![Garden area in dark mode. The width feeds the area calculation and the curve peaks at a length of 10 metres.](docs/images/en/area.png)
 
-示例里已放好曲线图。自己绘图时，右键第二行的「长」，选「绘制曲线」，将横轴设为 0 到 20，纵轴设为 0 到 110。拖动图表标题可以换位置。
+The example includes the chart. To plot it yourself, right-click the number labelled **Length**, choose **Plot curve** and set the x-axis to 0–20 and the y-axis to 0–110. Drag the chart title to move it.
 
-## 切换语言
+## Change the app language
 
-点顶部的地球图标，在 **简体中文、繁體中文、English、日本語、한국어、Español** 之间切换。首次打开使用简体中文，窄屏上只显示地球图标。在同一浏览器和同一网址刷新或重新打开，仍会使用上次的选择。浏览器禁用本地存储时，语言选择仅在当前页面有效。
+The globe menu offers **English, 简体中文, 繁體中文, 日本語, 한국어 and Español**. On narrow screens only the globe is visible. The browser remembers the choice for this site. If local storage is disabled, it lasts until you leave the page.
 
-下面把露营预算切换到西班牙文。右上角的「分享 / 导出」变成了「Compartir / Exportar」，「插入文本框」变成了「Añadir nota」。你写的画布名、数字标签和说明保持原文，人均费用仍是 **200 元**。
+Here the Spanish interface shows **Compartir / Exportar** and **Añadir nota**. The canvas was written in Chinese, so its labels and notes stay in Chinese. The result is still **200 yuan per person**.
 
-![同一张露营画布切换到 Español 后，菜单和工具栏显示西班牙文，原有标签、笔记与计算结果不变。](docs/images/spanish.png)
+![Spanish controls on a Chinese camping budget. The original text, references and results are unchanged.](docs/images/spanish.png)
 
-- 语言偏好独立于画布备份，导入备份不会改变界面语言。新版自动创建的默认画布名会跟随界面语言。旧版保存的画布名按原文显示。
-- 算式始终使用小数点，例如 `12.5×2`。数值、引用关系和计算规则在六种语言下相同。
-- 已开启 AI 时，应用会请模型按界面语言生成新标签、回答和追问。可以在提问时指定其他语言。切换语言不会重新发送或翻译已有对话。
+- Importing a backup leaves the language preference alone. New automatic canvas names follow the interface. Custom names and names saved by older versions stay as written.
+- Use a decimal point in expressions such as `12.5×2`. All six languages use the same calculation rules and references.
+- When AI is enabled, the app asks the model to use the interface language for new labels, replies and follow-up questions. You can specify another language in your request. Switching languages leaves past conversations untouched.
 
-## 在本机启动
+## Optional AI service
 
-纯网页模式使用 Node.js 22 或更高版本，浏览器需要支持 IndexedDB。在解压后的根目录根据包的类型选择启动命令。两种方式都只在本机提供静态页面。
-
-| 下载内容 | 识别方式 | 启动命令 |
-| --- | --- | --- |
-| 即用包 | 根目录有 `start.mjs` | `node start.mjs` |
-| 源码包 | 根目录有 `package.json` | `npm start` |
-
-浏览器打开 [本机预览](http://127.0.0.1:4173/)。如端口已被占用，可用 `PORT=4174 node start.mjs` 或 `PORT=4174 npm start`。源码版启动时会重新生成 `dist/web/`，请勿在这个目录存放自己的文件。
-
-### 不导入示例也可以试用
-
-1. 在演示页双击第一行的 96，改成 50，按 Enter。第一行变成 60，两条分摊结果会随之变化。用 Ctrl 或 Command 加 Z 撤销。
-2. 新建画布，单击空白处输入 `1000000000000+1`，按 Enter 得到 `1000000000001`。在设置中切换角度单位和小数位。
-3. 右键结果选择「链接到新算式」，或将结果拖到其他行。右键失效的引用可重新选择来源。
-4. 在设置中「导出所有画布」，在分享面板中导出图片。导入 JSON 会替换该浏览器当前地址下的所有画布，确认前请检查摘要。
-
-## 可选的 AI 服务
-
-先停止占用同一端口的预览服务。使用源码包时先执行 `npm run build`，即用包已包含构建产物。然后运行以下命令启动 Nginx 和 Node 服务。
+Stop the preview server if it is using the same port. From a source checkout, run `npm run build` first. The ready-to-run package already includes the build. Start Nginx and Node with Docker Compose.
 
 ```bash
 docker compose config --quiet
 docker compose up -d
 ```
 
-打开同一个本机地址。在设置中填写兼容 Chat Completions 或 Responses 的端点、模型和密钥，按需测试、保存。未配置服务时仍可本地计算。停止服务可用 `docker compose down`。配置保存在命名卷 `xishu-config` 的 `/secrets/accounts.json`，删除卷会丢失配置。单独运行后端时，可用 `XISHU_CONFIG` 指定可写目录中的配置文件路径。
+Open the same local address. In **Settings → AI settings**, enter a Chat Completions or Responses compatible endpoint, model and API key. Use **Test connection** and **Save settings**. Local calculations work without AI.
 
-- 画布存放在访问者浏览器。发起 AI 请求时，会发送当前画布名称、计算设置、算式、标签、选中项和本画布的相关对话给所配置的服务。请先检查内容。对话保存在本页内存中，最多保留 20 轮。切换画布会停止进行中的生成。
-- AI 修改会显示预览，确认后可撤销。角度、精度或内容变更后需要重新请求。单次提交的前端总等待上限为 110 秒，最多尝试 3 次。超出请求大小时优先省略较早的完整对话轮次。
-- 这个部署面向个人使用，所有访问者共用一份服务配置。默认只绑定本机回环地址。项目没有内置多用户身份管理。需要共享时请自行限定访问范围。保持密钥、真实画布和运行日志在发布文件之外。
-- 只需要静态页面时，部署整个 `dist/web/`（即用包为 `web/`），其中 `release.json` 列出版本和文件摘要。API 地址使用同源的 `/api/`。
+- **Check the content before sending.** Canvases live in your browser. An AI request sends the active canvas name, calculation settings, expressions, labels, selection and relevant conversation to your configured provider. The page keeps up to 20 turns in memory. Switching canvases stops generation.
+- Review changes before applying them. You can undo an applied change. If the canvas, precision or angle unit changes, request a new preview. The browser allows up to three attempts within 110 seconds total. It drops the oldest complete turns first when a request is too large.
+- This deployment is for personal use. It binds to loopback by default. Visitors share one configuration and there are no built-in user accounts. Restrict access if you share the service. Keep keys, real canvases and logs out of public files.
+- Stop with `docker compose down`. Settings live in `/secrets/accounts.json` on the `xishu-config` volume. Deleting that volume erases the settings. When running the backend separately, set `XISHU_CONFIG` to a file path in a writable directory.
+- For static hosting, serve all of `dist/web/` or the package’s `web/` directory. `release.json` lists the version and file hashes. The app uses `/api/` on the same origin.
 
-## 数据迁移与恢复
+## Migration and recovery
 
-- 请先在原地址导出备份，关闭其他旧标签页，再用原浏览器和原地址访问。协议、域名或端口变化会切换浏览器存储。换设备请用 JSON 搬迁。
-- 第一次访问会从 `youshu-workspaces-v2` 或更早的 `youshu-state-v1` 迁入 `xishu-documents`。事务中回读核对，原始数据保留。旧版异常的小数位按旧显示方式取整并提示。数量超限的原稿不会被截断，可分画布导出。
-- 选择和滚动不会保存画布。不同标签页可编辑不同画布。如出现版本冲突，先「导出本页副本」，再载入最新版本并另存一份，核对差异后再决定如何合并。同一张画布不做自动内容合并。
-- 如出现「未保存」，先下载本页副本。损坏的旧数据可以下载原件。释放空间后重试，或在另一浏览器中导入下载的有效备份。在成功导出前请勿清除站点数据。
-- 每次导入保留一个导入前恢复点。撤销历史每张画布最多 60 步，刷新后清空。清理浏览器存储也会移除该设备上的恢复点。请定期外存备份。
-- 要降级时，先在新版导出最新 `youshu-workspace` 版本 1 JSON，保留新版静态文件和浏览器数据。恢复旧版后导入并核对。旧版读取的是迁移时的旧数据，超出旧版容量或格式限制的文件需先使用新版拆分，未核对前保留新版。重新升级时如检测到旧版新增写入，请分别导出两份再核对。
+- Before upgrading, export a backup at the original address and close other tabs running the old version. Return in the same browser using the same protocol, host and port. Changing any of them selects different storage. Use JSON to move between devices.
+- On first use, the app migrates `youshu-workspaces-v2` or `youshu-state-v1` to `xishu-documents`. It verifies the write within the transaction and keeps the original. It reports corrections to legacy decimal settings and preserves oversized workspaces so you can export canvases individually.
+- Selecting or scrolling does not save a change. Separate tabs can edit separate canvases. If two edits conflict, choose **Export this tab’s copy** before **Load latest**. Save the latest copy separately and compare them. The app does not merge conflicting edits automatically.
+- If you see **Unsaved**, download a copy first. For damaged data, use **Download original**. Free some space and retry, or import a valid backup in another browser. Keep site data until you have a successful export.
+- Each import retains one pre-import restore point. Each canvas has up to 60 undo steps, cleared on refresh. Clearing site data also removes the restore point. Keep regular backups elsewhere.
+- Before downgrading, export a fresh `youshu-workspace` version 1 JSON file. Keep the newer static files and browser data. Older releases may show the data from the original migration. Import and verify the current backup, splitting oversized workspaces in the newer version first. If the older version writes new data, export both copies before reconciling them.
 
-## 计算约定
+## Calculation rules
 
-使用 JavaScript Number，按设置显示最多 0 到 12 位小数。引用和曲线直接取计算值。保留 `96+20%=115.2`、`-2^2=4`、`2^3^2=512` 的既有规则。阶乘接受 0 至 170 的整数。空括号、非法中间值、循环引用及超出实数范围的计算会报错。需要任意精度或十进制定点计算时请使用相应工具核验。
+The engine uses JavaScript Number. You can set the maximum number of displayed decimal places from 0 to 12. Links and curves use the underlying value. Examples include `96+20%=115.2`, `-2^2=4` and `2^3^2=512`. Factorials accept integers from 0 to 170. Empty parentheses, invalid intermediate results, circular references and results outside the supported real-number range produce errors. Verify calculations requiring arbitrary precision or fixed-point decimals with a suitable tool.
 
-## 测试与维护
+## Testing and development
 
-以下步骤适用于源码包。网页右上角的「源码」可下载与该版本对应的源码包，即用包也在 `web/source.zip` 内附上一份。
+Use the source package for these steps. **Source** at the top of the app downloads the matching code. The ready-to-run package also contains it at `web/source.zip`.
 
 ```bash
 npm test
@@ -101,26 +109,30 @@ python -m playwright install chromium
 python tests/browser.py
 ```
 
-浏览器测试用 Python 3.10 以上和 Playwright Chromium。已有 Chromium 可通过 `XISHU_CHROME` 指定可执行文件。脚本使用合成画布和模拟 API。`python tests/browser.py review performance` 可单独跑恢复、并发、AI 和性能用例。`python tests/browser.py i18n release` 可检查六种语言、切换前后的数据、窄屏布局、示例和源码下载。`XISHU_BENCH_GATE=1` 开启参考机器的计时断言，200 行切换中位数 50 ms，拖动 100 帧脚本和布局 P95 为 16 ms。
+Browser tests use Python 3.10 or later, Playwright, Chromium, synthetic canvases and mock APIs. Set `XISHU_CHROME` to use an existing Chromium executable. Run `python tests/browser.py review performance` for recovery, concurrency, AI and timing checks, or `python tests/browser.py i18n release` for language switching, layouts, examples and source downloads. `XISHU_BENCH_GATE=1` enables reference-machine limits of 50 ms median for a theme change on a 200-row canvas and 16 ms at the 95th percentile for scripting and layout over 100 drag frames.
 
-| 目录或文件 | 作用 |
+| File | Responsibility |
 | --- | --- |
-| `web/i18n.js`、`web/messages.js` | 保存语言选择、切换界面，维护简体中文原文与五种译文 |
-| `web/core.js` | 表达式求值、引用索引、缓存、格式化和曲线取样 |
-| `web/model.js`、`web/storage.js` | 文档校验、旧稿迁移、按画布事务保存和冲突检测 |
-| `web/plans.js` | 校验 AI 命令、在副本上试算并生成预览 |
-| `web/app.js` | 页面交互、历史、导出和 AI 面板 |
-| `ai/server.js` | 可选的模型适配与配置服务 |
-| `tests/`、`ai/server.test.cjs` | 计算、浏览器与后端回归用例 |
+| `web/i18n.js`, `web/messages.js` | Language selection, Simplified Chinese strings and five translations |
+| `web/core.js` | Evaluation, reference indexing, caching, formatting and curve sampling |
+| `web/model.js`, `web/storage.js` | Validation, migration, per-canvas transactions and conflict detection |
+| `web/plans.js` | Validate proposed AI edits and preview them on a copy |
+| `web/app.js` | Interactions, undo history, export and the AI panel |
+| `ai/server.js` | Optional model integration and settings |
+| `tests/`, `ai/server.test.cjs` | Calculation, browser and backend regression tests |
 
-### 构建发布包
+### Build release archives
 
-运行 `npm run release`，在 `dist/` 中生成源码 ZIP、即用 ZIP 和 `SHA256SUMS.txt`。构建按 `scripts/source-files.json` 的文件清单打包。增加模块、依赖或构建所必需的文件后，请同步清单，核对与实际部署版本一致。请勿把私有配置、密钥或个人画布加入清单。
+Run `npm run release` to generate the source ZIP, ready-to-run ZIP and `SHA256SUMS.txt` in `dist/`. Update `scripts/source-files.json` whenever you add modules, dependencies, documentation or required build inputs. Check that the source matches the deployment. Exclude private settings, API keys and personal canvases.
 
-## 许可
+## License
 
 Copyright (c) 2026 Xishu Contributors
 
-矽数自 0.2.1 起采用 [GNU Affero General Public License 第 3 版](LICENSE)（`AGPL-3.0-only`），适用于本项目的网页前端和可选 AI 后端。本程序不提供任何担保。若修改本程序并通过网络提供交互服务，请向所有远程交互用户显著提供免费获取该版本对应源码的方式。部署时请保留可用的源码入口并随修改更新对应源码，详见许可第 13 条。
+Since version 0.2.1, the web app and optional AI backend have been licensed under the [GNU Affero General Public License version 3](LICENSE) (`AGPL-3.0-only`), without warranty. If you modify the program and let users interact with it over a network, prominently offer those users free access to the corresponding source for the running version. Keep the source link current. See section 13 of the license.
 
-图片导出所用的 html2canvas 1.4.1 及其内含代码保留原有许可与版权声明，详见[第三方声明](THIRD_PARTY_NOTICES.md)。
+Image export uses html2canvas 1.4.1. Its components retain their original licenses and copyright notices. See [third-party notices](THIRD_PARTY_NOTICES.md).
+
+---
+
+**English** · [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Español](docs/README.es.md)
