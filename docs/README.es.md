@@ -4,6 +4,8 @@
 
 Silicon Numbers es un lienzo de cálculo para el navegador. Arrastra un resultado a otra operación para vincularlas.
 
+**[Probar Silicon Numbers en el navegador →](https://berrywoo.github.io/SiliconNumbers/?lang=es)** · Sin iniciar sesión. En **Ejemplos** puedes abrir una copia nueva del presupuesto del viaje.
+
 ## Si viaja una persona menos, ¿por qué paga cada una 80 yuanes más?
 
 Seis amigos planean un viaje de tres días con **800 yuanes por persona**. Uno cancela. Haz doble clic en el **6** de **Personas** y escribe **5**. Se actualizan las entradas, la comida, el total, el coste por persona y el saldo.

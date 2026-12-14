@@ -4,6 +4,8 @@
 
 Silicon Numbers is a math canvas for your browser. Drag a result into another calculation to link the two.
 
+**[Try Silicon Numbers in your browser →](https://berrywoo.github.io/SiliconNumbers/?lang=en)** · No sign-in required. Use **Examples** to open a fresh copy of the trip.
+
 ## One fewer traveler. Why does everyone pay ¥80 more?
 
 Six friends plan a three-day trip on **¥800 each**. One drops out. Double-click **6** under **Travelers** and type **5**. That one edit recalculates five results, from the ticket bill to the budget left per person.
