@@ -182,9 +182,11 @@
                 </div>
               </div>
               <div class="sheet-head-right">
+                <!-- assistant:button -->
                 <button class="outline" data-action="ai-open">
-                  <span class="ai-action-dot" aria-hidden="true"></span> AI 输入</button
-                ><button
+                  <span class="ai-action-dot" aria-hidden="true"></span> AI 输入</button>
+                <!-- /assistant:button -->
+                <button
                   class="outline"
                   data-action="guides"
                   aria-pressed="false"
@@ -242,6 +244,7 @@
               ><span>空白处拖动框选算式 · 拖动等号移动 · 右键查看操作</span>
             </div>
           </section>
+          <!-- assistant:panel -->
           <aside class="ai-panel" id="ai-panel" aria-label="AI 交互" hidden>
             <div class="ai-panel-head">
               <div>
@@ -275,6 +278,7 @@
               </div>
             </div>
           </aside>
+          <!-- /assistant:panel -->
         </div>
         <footer class="footer">
           <span>矽数 <em>／</em> 让数字为你讲述</span
@@ -317,7 +321,10 @@
     <script src="core.js"></script>
     <script src="model.js"></script>
     <script src="storage.js"></script>
+    <!-- assistant:scripts -->
     <script src="plans.js"></script>
+    <script src="assistant.js"></script>
+    <!-- /assistant:scripts -->
     <script src="app.js"></script>
   </body>
 </html>

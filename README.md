@@ -36,6 +36,8 @@ Open [Silicon Numbers locally](http://127.0.0.1:4173/). The app starts in Simpli
 
 Already downloaded a ZIP? Run `npm start` in the source folder with `package.json`, or `node start.mjs` in the ready-to-run folder. Both serve a local static site. If the port is busy, use `PORT=4174 npm start` or `PORT=4174 node start.mjs`. The source launcher rebuilds `dist/web/` on startup, so keep personal files elsewhere.
 
+**Browser-only demo.** Run `npm run build:pages` and serve `dist/pages/` as a static site. It opens a travel budget in the browser’s language and includes camping and garden examples. **Examples** opens a fresh copy without replacing your work. Data stays in the browser. The demo omits the AI client and backend.
+
 ### Try it without importing anything
 
 1. On the demo canvas, double-click **96**, enter **50** and press Enter. The first result becomes **60** and both shares update. Press Ctrl+Z or Command+Z to undo.

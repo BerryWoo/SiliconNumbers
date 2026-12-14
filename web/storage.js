@@ -2,8 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // IndexedDB serializes read/check/write across tabs, including ordinary HTTP origins.
 const XishuStore = (() => {
-  const name = "xishu-documents",
-    legacyKey = "youshu-workspaces-v2";
+  // Project sites may share an origin with other Pages projects.
+  const scoped = (key) => (globalThis.XishuDemo?.prefix || "") + key;
+  const name = scoped("xishu-documents"),
+    legacyKey = scoped("youshu-workspaces-v2"),
+    singleKey = scoped("youshu-state-v1"),
+    seenKey = scoped("xishu-legacy-seen"),
+    activeKey = scoped("xishu-active");
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const conflict = () =>
     Object.assign(
@@ -79,13 +84,13 @@ const XishuStore = (() => {
   }
   function dismissLegacy() {
     try {
-      sessionStorage.setItem("xishu-legacy-seen", legacyStamp());
+      sessionStorage.setItem(seenKey, legacyStamp());
     } catch {}
   }
   function legacy(fresh) {
     const raw = localStorage.getItem(legacyKey);
     if (raw !== null) return JSON.parse(raw);
-    const single = localStorage.getItem("youshu-state-v1");
+    const single = localStorage.getItem(singleKey);
     const ws = fresh();
     if (single !== null) ws.canvases[0].state = JSON.parse(single);
     return ws;
@@ -208,7 +213,7 @@ const XishuStore = (() => {
           try {
             raw =
               localStorage.getItem(legacyKey) ??
-              localStorage.getItem("youshu-state-v1");
+              localStorage.getItem(singleKey);
             ws = validate(legacy(fresh), warnings);
             retryAllowed = true;
           } catch (e) {
@@ -237,7 +242,7 @@ const XishuStore = (() => {
         const latest = legacyStamp();
         let seen = null;
         try {
-          seen = sessionStorage.getItem("xishu-legacy-seen");
+          seen = sessionStorage.getItem(seenKey);
         } catch {}
         if (latest && latest !== meta.legacyStamp && latest !== seen)
           notify("legacy");
@@ -247,7 +252,7 @@ const XishuStore = (() => {
           try {
             raw ??=
               localStorage.getItem(legacyKey) ??
-              localStorage.getItem("youshu-state-v1");
+              localStorage.getItem(singleKey);
             ws = validate(legacy(fresh), warnings);
           } catch {}
         }
@@ -370,5 +375,5 @@ const XishuStore = (() => {
       revision: () => meta?.revision,
     };
   }
-  return { create, legacy, legacyKey };
+  return { create, legacy, legacyKey, activeKey };
 })();

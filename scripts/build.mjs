@@ -10,12 +10,16 @@ import {
 import { createHash } from "node:crypto";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { preparePages } from "./pages.mjs";
 import { archive } from "./archive.mjs";
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const { version, license } = JSON.parse(readFileSync("package.json"));
 const base = "xishu-web-" + version;
-const target = "dist/web";
+const pages = process.argv.includes("--pages");
+if (pages && process.argv.includes("--release"))
+  throw Error("Choose one build target");
+const target = pages ? "dist/pages" : "dist/web";
 const sha = (data) => createHash("sha256").update(data).digest("hex");
 const read = (file) => readFileSync(file, "utf8");
 
@@ -25,7 +29,7 @@ const sources = JSON.parse(read("scripts/source-files.json")).map((path) => {
     throw Error("Expected a regular file: " + path);
   return [path, readFileSync(path)];
 });
-const zip = archive(base + "-source", sources);
+const zip = pages ? null : archive(base + "-source", sources);
 const files = new Map();
 for (const [path, data] of sources) {
   if (path.startsWith("web/") && path !== "web/index.html")
@@ -33,18 +37,28 @@ for (const [path, data] of sources) {
 }
 files.set("LICENSE.txt", readFileSync("LICENSE"));
 files.set("THIRD_PARTY_NOTICES.txt", readFileSync("THIRD_PARTY_NOTICES.md"));
-files.set("source.zip", zip);
+if (zip) files.set("source.zip", zip);
+const template = read("web/index.html");
+const site = pages
+  ? preparePages(
+      files,
+      sources,
+      template,
+      process.env.PAGES_SOURCE_REVISION || "main",
+    )
+  : { html: template };
 
 const hashes = Object.fromEntries(
   Array.from(files, ([name, data]) => [name, sha(data)]),
 );
-const html = read("web/index.html")
+const html = site.html
   .replace(
     "<head>",
     '<head><meta name="application-version" content="' + version + '">',
   )
   .replace("xishu-web-VERSION-source.zip", base + "-source.zip")
   .replace(/(src|href)="([^"?]+)(\?[^"]*)?"/g, (_, attr, path) => {
+    if (path === site.source) return _;
     if (!hashes[path]) throw Error("Missing asset " + path);
     return attr + '="' + path + "?v=" + hashes[path].slice(0, 12) + '"';
   });

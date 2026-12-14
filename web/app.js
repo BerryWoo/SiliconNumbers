@@ -53,7 +53,9 @@
       selected: { rowId: a.id, tokenId: a.resultId },
     };
   }
+  const examples = globalThis.XishuDemo;
   function fresh() {
+    if (examples) return examples.workspace();
     const id = uid();
     return {
       activeId: id,
@@ -98,8 +100,7 @@
   }
   function mount(workspace, store, warnings = []) {
     let sliderDraft = null;
-    const histories = new Map(),
-      conversations = new Map();
+    const histories = new Map();
     let importing = false;
 
     let activeCanvas =
@@ -158,28 +159,19 @@
       render();
     }
     function leaveCanvas(removing = false) {
-      if (aiBusy) stopAI();
-      if (!removing) {
-        histories.set(activeCanvas.id, { history, redoHistory });
-        conversations.set(activeCanvas.id, {
-          messages: aiConversation,
-          text: $("#ai-text")?.value || "",
-        });
-      }
+      assistant?.leave(activeCanvas.id, removing);
+      if (!removing) histories.set(activeCanvas.id, { history, redoHistory });
     }
     function enterCanvas() {
       const saved = histories.get(activeCanvas.id);
       history = saved?.history || [];
       redoHistory = saved?.redoHistory || [];
-      const conversation = conversations.get(activeCanvas.id);
-      aiConversation = conversation?.messages || [];
-      if ($("#ai-text")) $("#ai-text").value = conversation?.text || "";
-      if ($("#ai-panel")?.hidden === false) aiRender();
+      assistant?.enter(activeCanvas.id);
       rememberView();
     }
     function rememberView() {
       try {
-        sessionStorage.setItem("xishu-active", activeCanvas.id);
+        sessionStorage.setItem(XishuStore.activeKey, activeCanvas.id);
       } catch {}
     }
     function canDelete(sources, deleted = new Set()) {
@@ -368,7 +360,28 @@
         labels.classList.toggle("active", labelMode);
       }
     }
-    function createCanvas() {
+    function blankCanvas(id) {
+      let n = 1;
+      while (
+        workspace.canvases.some(
+          (c) => c.name === "画布 " + n || canvasTitle(c) === tr("画布 {0}", n),
+        )
+      )
+        n++;
+      return {
+        id,
+        name: "画布 " + n,
+        autoName: n,
+        state: {
+          rows: [],
+          graphs: [],
+          settings: { ...state.settings },
+          activeRow: null,
+          selected: null,
+        },
+      };
+    }
+    function createCanvas(template) {
       if (workspace.canvases.length >= XishuModel.limits.canvases) {
         toast(tr("画布已达上限，请先备份或拆分"));
         return;
@@ -382,27 +395,14 @@
         return;
       }
       leaveCanvas();
-      let id = uid(),
-        settings = { ...state.settings },
-        n = 1;
-      while (
-        workspace.canvases.some(
-          (c) => c.name === "画布 " + n || canvasTitle(c) === tr("画布 {0}", n),
-        )
-      )
-        n++;
-      activeCanvas = {
-        id,
-        name: "画布 " + n,
-        autoName: n,
-        state: {
-          rows: [],
-          graphs: [],
-          settings,
-          activeRow: null,
-          selected: null,
-        },
-      };
+      const id = uid();
+      if (template) {
+        const names = new Set(workspace.canvases.map(canvasTitle));
+        let name = template.name;
+        for (let i = 2; names.has(name); i++)
+          name = template.name + " (" + i + ")";
+        activeCanvas = { ...template, id, name };
+      } else activeCanvas = blankCanvas(id);
       workspace.canvases.push(activeCanvas);
       workspace.activeId = id;
       state = activeCanvas.state;
@@ -681,14 +681,6 @@
         ? `style="--ref-light:${colors[0]};--ref-dark:${colors[1]}"`
         : "";
     }
-    function syncAiSendHint() {
-      let hint = $("#ai-key-hint");
-      if (hint)
-        hint.textContent =
-          workspace.aiEnterToSend === true
-            ? tr("Enter 发送 · Shift / Ctrl + Enter 换行")
-            : tr("Ctrl / ⌘ + Enter 发送 · Enter 换行");
-    }
     function render() {
       normalizePositions();
       document.body.classList.toggle("dark", !!state.settings.dark);
@@ -702,7 +694,7 @@
       }
     }
     function renderScene() {
-      syncAiSendHint();
+      assistant?.syncAiSendHint();
       assignReferenceColors();
       renderCanvasList();
       if (state.activeRow || state.selected) selectedRows.clear();
@@ -1649,495 +1641,56 @@
           ($("#number-slider").step = e.target.checked ? "1" : "any");
       }
     }
-    async function aiRequest(url, body, signal, readHeaders) {
-      const response = await fetch(url, {
-        method: body ? "POST" : "GET",
-        headers: {
-          ...(body ? { "Content-Type": "application/json" } : {}),
-          "X-Xishu-Language": XishuLocale.current(),
-        },
-        body: body ? JSON.stringify(body) : undefined,
-        signal,
-      });
-      readHeaders?.(response.headers);
-      if (response.status === 413)
-        throw Object.assign(
-          Error(tr("内容超过服务上限，请缩短本条消息或新建对话")),
-          { noRetry: true },
-        );
 
-      let result;
-      try {
-        result = await response.json();
-      } catch (error) {
-        if (signal?.aborted) throw error;
-        throw Error(tr("AI 服务暂不可用，请稍后重试"));
-      }
-      if (!response.ok) {
-        const error = Error(
-          result?.error
-            ? XishuLocale.serviceMessage(result.error)
-            : tr("请求失败"),
-        );
-        error.code = result?.code;
-        error.status = response.status;
-        throw error;
-      }
-      return result;
-    }
-    function mountAiConfig() {
-      const effortLabels = {
-        none: tr("关闭推理"),
-        minimal: tr("极低"),
-        low: tr("低"),
-        medium: tr("中"),
-        high: tr("高"),
-        xhigh: tr("超高"),
-        max: tr("最高"),
-      };
-      const form = $("#ai-config"),
-        endpoint = $("#ai-endpoint"),
-        key = $("#ai-key"),
-        model = $("#ai-model");
-      const status = $("#ai-key-status"),
-        list = $("#ai-model-list"),
-        effort = $("#ai-effort"),
-        effortRow = $("#ai-effort-row");
-      const manual = $("#ai-effort-manual");
-      let saved = null,
-        models = new Map(),
-        availableEfforts = null,
-        manualEffort = false;
-
-      function refreshEffort(value = effort.value) {
-        const id = model.value.trim();
-        const isSaved =
-          endpoint.value.trim() === saved?.api_endpoint && id === saved.model;
-        const declared =
-          models.get(id)?.efforts ?? (isSaved ? saved.model_efforts : null);
-        const profile = saved?.reasoning_profiles?.find(({ pattern }) =>
-          new RegExp(pattern, "i").test(id),
-        );
-        availableEfforts = declared ?? profile?.levels ?? null;
-        const levels =
-          availableEfforts ??
-          (manualEffort
-            ? saved?.effort_levels ?? Object.keys(effortLabels)
-            : []);
-        effort.replaceChildren(
-          new Option(tr("服务商默认"), ""),
-          ...levels.map((level) => new Option(effortLabels[level], level)),
-        );
-        effort.value = levels.includes(value) ? value : "";
-        effortRow.hidden = !levels.length;
-        manual.hidden = !id || availableEfforts !== null || manualEffort;
-      }
-      function showConfig(data) {
-        saved = data;
-        endpoint.value = data.api_endpoint || "https://api.deepseek.com";
-        model.value = data.model || "";
-        key.value = "";
-        key.placeholder = data.configured
-          ? tr("已填写，留空保留")
-          : tr("填写 API 密钥");
-        manualEffort = !!data.reasoning_effort;
-        refreshEffort(data.reasoning_effort || "");
-      }
-      function credentials() {
-        const draft = { api_endpoint: endpoint.value.trim() };
-        if (key.value.trim()) draft.api_key = key.value.trim();
-        return draft;
-      }
-      function draftConfig() {
-        return {
-          ...credentials(),
-          config_revision: saved?.config_revision,
-          model: model.value.trim(),
-          reasoning_effort: effort.value,
-          model_efforts: availableEfforts,
-        };
-      }
-      function onAction(id, pending, run) {
-        $("#" + id).onclick = async () => {
-          form.disabled = true;
-          status.textContent = pending;
-          try {
-            await run();
-          } catch (error) {
-            status.textContent = error.message;
-            if (id === "ai-save-config" && error.status === 409) {
-              try {
-                const current = await aiRequest("/api/settings");
-                const change = [
-                  ["api_endpoint", tr("端点")],
-                  ["model", tr("模型")],
-                  ["reasoning_effort", tr("推理等级")],
-                ]
-                  .filter(([field]) => current[field] !== saved?.[field])
-                  .map(([, label]) => label);
-                models.clear();
-                list.hidden = true;
-                showConfig(current);
-                status.textContent = tr(
-                  "配置已更新，已重新载入服务端设置。请核对{0}后重新提交。",
-                  change.join(" / ") || tr("当前配置"),
-                );
-              } catch {
-                status.textContent = tr("配置有变化，请重新打开设置");
+    const assistant =
+      typeof XishuAssistant === "function"
+        ? XishuAssistant({
+            plans: XishuPlans({
+              row,
+              num,
+              op,
+              ref,
+              esc,
+              displayOp,
+              freeY,
+              spacing: ROW_SPACING,
+            }),
+            current: () => ({
+              state,
+              activeCanvas,
+              enterToSend: workspace.aiEnterToSend,
+            }),
+            commitDraft: () => !draft || draft.commit(),
+            setEnterToSend(value) {
+              workspace.aiEnterToSend = value;
+              save(null, [], value);
+            },
+            applyChange(result) {
+              checkpoint(
+                result.name !== undefined && result.name !== activeCanvas.name,
+              );
+              const settings = state.settings;
+              state = result.state;
+              state.settings = settings;
+              if (result.name !== undefined) {
+                activeCanvas.name = result.name;
+                delete activeCanvas.autoName;
               }
-            }
-          } finally {
-            form.disabled = false;
-          }
-        };
-      }
-      endpoint.oninput = () => {
-        models.clear();
-        list.hidden = true;
-        manualEffort = false;
-        refreshEffort("");
-      };
-      model.oninput = () => {
-        list.value = models.has(model.value) ? model.value : "";
-        manualEffort = false;
-        refreshEffort("");
-      };
-      list.onchange = () => {
-        if (!list.value) return;
-        model.value = list.value;
-        manualEffort = false;
-        refreshEffort("");
-      };
-      manual.onclick = () => {
-        manualEffort = true;
-        refreshEffort("");
-        effort.focus();
-      };
-      onAction("ai-pull-models", tr("正在拉取模型…"), async () => {
-        const result = await aiRequest("/api/models", credentials());
-        models = new Map(result.models.map((item) => [item.id, item]));
-        list.replaceChildren(
-          new Option(tr("选择已拉取的模型"), ""),
-          ...result.models.map(
-            (item) =>
-              new Option(
-                item.name && item.name !== item.id
-                  ? item.name + " · " + item.id
-                  : item.id,
-                item.id,
-              ),
-          ),
-        );
-        list.value = models.has(model.value.trim()) ? model.value.trim() : "";
-        list.hidden = !models.size;
-        refreshEffort();
-        status.textContent = models.size
-          ? tr("已获取 {0} 个模型", models.size)
-          : tr("服务未返回模型，可手动输入模型 ID");
-      });
-      onAction("ai-save-config", tr("保存中…"), async () => {
-        const result = await aiRequest("/api/settings", draftConfig());
-        showConfig(result);
-        status.textContent = tr("已保存 · ") + result.model;
-      });
-      onAction("ai-test-config", tr("正在测试…"), async () => {
-        const result = await aiRequest("/api/test", draftConfig());
-        status.textContent = tr("连接成功 · ") + result.model;
-      });
-      aiRequest("/api/settings")
-        .then((data) => {
-          showConfig(data);
-          status.textContent = data.configured
-            ? tr("已配置 · ") + data.model
-            : tr("请填写 API 密钥");
-          form.disabled = false;
-        })
-        .catch((error) => {
-          status.textContent =
-            error.message || tr("读取配置失败，请稍后重新打开设置");
-        });
-    }
-
-    const plans = XishuPlans({
-      row,
-      num,
-      op,
-      ref,
-      esc,
-      displayOp,
-      freeY,
-      spacing: ROW_SPACING,
-    });
-    let currentAttempt = 0;
-    function applySuggestion(i, action) {
-      const m = aiConversation[Number(i)];
-      if (!m?.fingerprint || m.applied || m.canvasId !== activeCanvas.id)
-        return;
-      if (draft && !draft.commit()) return;
-      if (m.fingerprint !== plans.fingerprint(state, activeCanvas.name)) {
-        toast(tr("画布内容已变化，请重新发送修改要求"));
-        return;
-      }
-      const result = action === "ai-replace" ? m.replace : m.proposal;
-      if (!result) return;
-      checkpoint(
-        result.name !== undefined && result.name !== activeCanvas.name,
-      );
-      const settings = state.settings;
-      state = result.state;
-      state.settings = settings;
-      if (result.name !== undefined) {
-        activeCanvas.name = result.name;
-        delete activeCanvas.autoName;
-      }
-      m.inserted = action === "ai-insert";
-      m.applied = !m.inserted;
-      m.proposal = null;
-      if (m.applied) m.replace = null;
-      commit();
-      aiRender();
-      toast(
-        action === "ai-replace"
-          ? tr("画布已替换，可撤销")
-          : tr("修改已应用，可撤销"),
-      );
-    }
-    function aiMakeReply(data, { target, snapshot, base, fingerprint }) {
-      const content = JSON.stringify(data);
-      const note =
-        typeof data.note === "string" ? data.note.slice(0, 300) : null;
-      const reply = { role: "assistant", content };
-      if (data.status === "question")
-        return {
-          ...reply,
-          text: String(data.question || tr("请补充计算条件")).slice(0, 1000),
-        };
-      if (data.status === "answer") {
-        if (
-          typeof data.text !== "string" ||
-          !data.text.trim() ||
-          data.text.length > 20000
-        )
-          throw Error(tr("AI 返回的文字内容不完整，请重试"));
-        return { ...reply, text: data.text, copyable: true };
-      }
-      const baseReply = { ...reply, canvasId: target, fingerprint };
-      if (data.status === "edit") {
-        const proposal = plans.edit(data, base, snapshot);
-        return {
-          ...baseReply,
-          text: note ?? tr("请核对修改内容"),
-          changes: proposal.changes,
-          preview: proposal.preview,
-          proposal,
-        };
-      }
-      const canReplace = plans.supportsReplace(base);
-      if (data.status === "replace") {
-        if (!canReplace)
-          throw Object.assign(
-            Error(tr("画布含 AI 无法保留的函数或运算，请改用局部修改")),
-            { noRetry: true },
-          );
-        const replace = plans.generate(data, base, true);
-        return {
-          ...baseReply,
-          text: note ?? tr("请核对整理后的画布"),
-          preview: plans.replacementPreview(base, replace.preview),
-          replacement: true,
-          replace,
-        };
-      }
-      const proposal = plans.generate(data, base);
-      const allowReplace =
-        canReplace && !!(base.rows.length || base.graphs.length);
-      return {
-        ...baseReply,
-        text: note ?? tr("请核对数字和计算关系"),
-        proposal,
-        preview: proposal.preview,
-        allowReplace,
-        replace: allowReplace ? plans.generate(data, base, true) : null,
-        originalRows: base.rows.length,
-        originalGraphs: base.graphs.length,
-      };
-    }
-    function aiCopy(index) {
-      const text = aiConversation[Number(index)]?.text;
-      if (typeof text === "string") return copyText(text);
-    }
-    function stopAI() {
-      if (!aiController) return;
-      const user = aiConversation.at(-1);
-      if (user?.role === "user") {
-        user.content = null;
-        if (!$("#ai-text").value) $("#ai-text").value = user.text;
-      }
-      aiConversation.push({ role: "assistant", text: tr("本次请求已停止") });
-      aiController.abort();
-      aiController = null;
-      aiBusy = false;
-      aiRender();
-    }
-
-    let aiConversation = [],
-      aiBusy = false,
-      aiController = null;
-    function aiDialog() {
-      if (draft && !draft.commit()) return;
-      let panel = $("#ai-panel");
-      panel.hidden = false;
-      document
-        .querySelector('[data-action="ai-open"]')
-        .setAttribute("aria-expanded", "true");
-      aiRender();
-      $("#ai-text").focus();
-      drawLinks();
-    }
-    function aiClose() {
-      $("#ai-panel").hidden = true;
-      document
-        .querySelector('[data-action="ai-open"]')
-        .setAttribute("aria-expanded", "false");
-      drawLinks();
-    }
-    function aiNew() {
-      aiController?.abort();
-      aiController = null;
-      aiBusy = false;
-      aiConversation = [];
-      $("#ai-text").value = "";
-      aiRender();
-      $("#ai-text").focus();
-    }
-    function aiRender() {
-      let chat = $("#ai-chat");
-      if (!chat) return;
-      chat.innerHTML = aiConversation.length
-        ? aiConversation
-            .map((m, i) =>
-              m.role === "user"
-                ? `<div class="ai-bubble ai-user"><span>${tr("你")}</span><div>${esc(m.text)}</div></div>`
-                : `<div class="ai-bubble ai-assistant"><span>${tr("✦ AI 助手")}</span><div>${esc(m.text || "")}</div>${m.copyable ? `<button class="ai-copy" data-action="ai-copy" data-index="${i}">${tr("复制文字")}</button>` : ""}${m.preview ? `<div class="ai-preview">${m.preview}</div><button class="ai-insert" data-action="${m.replacement ? "ai-replace" : m.changes ? "ai-apply" : "ai-insert"}" data-index="${i}" ${m.applied || m.inserted ? "disabled" : ""}>${m.replacement ? (m.applied ? tr("已替换") : tr("替换当前画布")) : m.changes ? (m.applied ? tr("已应用") : tr("应用到画布")) : m.inserted ? tr("已插入") : tr("＋ 插入画布")}</button>${m.allowReplace ? `<div class="ai-replace-alternative">${tr("替换将移除原有 {0} 条算式和 {1} 个图表，可撤销。", m.originalRows, m.originalGraphs)}</div><button class="ai-insert" data-action="ai-replace" data-index="${i}" ${m.applied ? "disabled" : ""}>${m.applied ? tr("已替换") : tr("替换当前画布")}</button>` : ""}` : ""}</div>`,
-            )
-            .join("")
-        : `<div class="ai-empty">${tr("输入明细或计算要求，")}<br>${tr("我会帮你整理成算式。")}</div>`;
-      if (aiBusy)
-        chat.insertAdjacentHTML(
-          "beforeend",
-          `<div class="ai-bubble ai-assistant ai-thinking"><span>${tr("✦ AI 助手")}</span><div>${tr("正在整理算式 ·")} ${currentAttempt}/3 <button data-action="ai-stop">${tr("停止")}</button></div></div>`,
-        );
-      chat.scrollTop = chat.scrollHeight;
-      $("#ai-send").disabled = aiBusy;
-    }
-    function prepareMessages(snapshot) {
-      if (JSON.stringify(snapshot).length > 40000)
-        throw Error(tr("当前画布内容过多，请拆分画布后再发送"));
-      const messages = aiConversation
-        .filter((m) => m.content)
-        .map(({ role, content }) => ({ role, content }));
-      const encoder = new TextEncoder();
-      const tooLong = () =>
-        messages.length > 40 ||
-        messages.some((m) => m.content.length > 20000) ||
-        messages.reduce((n, m) => n + m.content.length, 0) > 50000 ||
-        encoder.encode(JSON.stringify({ messages, canvas: snapshot }))
-          .byteLength >
-          65536 - 128;
-      let trimmed = false;
-      while (messages.length >= 3 && tooLong()) {
-        messages.splice(0, 2);
-        trimmed = true;
-      }
-      if (tooLong())
-        throw Error(tr("消息与完整画布合计超过上限，请缩短本条消息或拆分画布"));
-      if (trimmed) toast(tr("已省略较早的对话轮次，保留完整画布"));
-      return messages;
-    }
-    async function aiReadReply(messages, context, signal) {
-      let configRevision;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        currentAttempt = attempt + 1;
-        aiRender();
-        const request = { messages, canvas: context.snapshot };
-        if (attempt) request.retry = true;
-        if (configRevision) request.config_revision = configRevision;
-        let data;
-        try {
-          data = await aiRequest("/api/parse", request, signal, (headers) => {
-            configRevision = headers.get("X-AI-Config-Revision");
-          });
-        } catch (e) {
-          if (e.code !== "AI_READ_ERROR" || attempt === 2 || signal.aborted)
-            throw e;
-          continue;
-        }
-        try {
-          return aiMakeReply(data, context);
-        } catch (e) {
-          if (e.noRetry || attempt === 2 || signal.aborted) throw e;
-        }
-      }
-    }
-    async function aiGenerate() {
-      if (aiBusy) return;
-      const input = $("#ai-text"),
-        text = input.value.trim();
-      if (!text) {
-        input.focus();
-        return;
-      }
-      if (draft && !draft.commit()) return;
-      const context = {
-        target: activeCanvas.id,
-        snapshot: plans.snapshot(state, canvasTitle(activeCanvas)),
-        base: JSON.parse(JSON.stringify(state)),
-        fingerprint: plans.fingerprint(state, activeCanvas.name),
-      };
-      const user = { role: "user", text, content: text };
-      // Discard complete rounds together, including unused document snapshots.
-      if (aiConversation.length >= 40)
-        aiConversation.splice(0, aiConversation.length - 38);
-      aiConversation.push(user);
-      input.value = "";
-      aiBusy = true;
-      const controller = (aiController = new AbortController());
-      const timer = setTimeout(() => controller.abort(), 110000);
-      try {
-        const messages = prepareMessages(context.snapshot);
-        const result = await aiReadReply(messages, context, controller.signal);
-        if (aiController === controller && !controller.signal.aborted)
-          aiConversation.push(result);
-      } catch (error) {
-        if (aiController !== controller) return;
-        user.content = null;
-        aiConversation.push({
-          role: "assistant",
-          text: controller.signal.aborted
-            ? tr("请求超时，请稍后重试")
-            : error.message,
-        });
-        if (!input.value) input.value = text;
-      } finally {
-        clearTimeout(timer);
-        if (aiController === controller) {
-          aiController = null;
-          aiBusy = false;
-          aiRender();
-        }
-      }
-    }
+            },
+            canvasTitle,
+            commit,
+            copyText,
+            drawLinks,
+            esc,
+            toast,
+          })
+        : null;
 
     function settings() {
       dialog(
-        `<h2>${tr("设置")}</h2><p>${tr("让这张稿纸更适合你的使用习惯。")}</p><div class="setting-row">${tr("角度单位")} <select id="angle"><option value="rad" ${state.settings.angle === "rad" ? "selected" : ""}>${tr("弧度")}</option><option value="deg" ${state.settings.angle === "deg" ? "selected" : ""}>${tr("角度")}</option></select></div><div class="setting-row">${tr("最多小数位")} <input type="number" id="decimals" min="0" max="12" value="${state.settings.decimals}"></div><div class="setting-row">${tr("夜间模式")} <input type="checkbox" id="dark" ${state.settings.dark ? "checked" : ""}></div><fieldset class="ai-settings" id="ai-config" disabled><legend>${tr("AI 配置")}</legend><label for="ai-endpoint">${tr("API 端点")}</label><input class="edit-input" id="ai-endpoint" type="url" spellcheck="false" placeholder="https://api.example.com/v1"><label for="ai-key">${tr("API 密钥")}</label><input class="edit-input" id="ai-key" type="password" autocomplete="new-password"><label for="ai-model">${tr("模型")}</label><div class="ai-model-controls"><input class="edit-input" id="ai-model" spellcheck="false" placeholder="${tr("手动输入模型 ID")}"><button type="button" id="ai-pull-models">${tr("拉取模型")}</button></div><select class="edit-input" id="ai-model-list" aria-label="${tr("选择已拉取的模型")}" hidden></select><label class="ai-effort-row" id="ai-effort-row" hidden>${tr("推理强度")}<select class="edit-input" id="ai-effort"></select></label><button type="button" class="ai-effort-manual" id="ai-effort-manual" hidden>${tr("手动指定推理强度")}</button><div class="backup-actions"><button type="button" id="ai-save-config">${tr("保存配置")}</button><button type="button" id="ai-test-config">${tr("测试连接")}</button></div><span id="ai-key-status" role="status">${tr("读取配置中…")}</span></fieldset><div class="setting-row"><label for="ai-enter-send">${tr("回车发送 AI 消息")}</label><input type="checkbox" id="ai-enter-send" ${workspace.aiEnterToSend === true ? "checked" : ""}></div><div class="setting-row backup-row">${tr("画布备份")} <span class="backup-actions"><button data-action="export-one">${tr("仅当前画布")}</button><button data-action="export-workspace">${tr("导出所有画布")}</button> <button data-action="import-workspace">${tr("导入画布备份")}</button></span><button data-action="restore-previous">${tr("恢复导入前版本")}</button><input id="workspace-file" type="file" accept=".json,application/json" hidden></div><div class="dialog-actions"><button data-action="reset">${tr("重置为演示版")}</button><button class="danger" data-action="clear-all">${tr("清除所有内容")}</button></div>`,
+        `<h2>${tr("设置")}</h2><p>${tr("让这张稿纸更适合你的使用习惯。")}</p><div class="setting-row">${tr("角度单位")} <select id="angle"><option value="rad" ${state.settings.angle === "rad" ? "selected" : ""}>${tr("弧度")}</option><option value="deg" ${state.settings.angle === "deg" ? "selected" : ""}>${tr("角度")}</option></select></div><div class="setting-row">${tr("最多小数位")} <input type="number" id="decimals" min="0" max="12" value="${state.settings.decimals}"></div><div class="setting-row">${tr("夜间模式")} <input type="checkbox" id="dark" ${state.settings.dark ? "checked" : ""}></div>${assistant?.settingsHtml() ?? ""}<div class="setting-row backup-row">${tr("画布备份")} <span class="backup-actions"><button data-action="export-one">${tr("仅当前画布")}</button><button data-action="export-workspace">${tr("导出所有画布")}</button> <button data-action="import-workspace">${tr("导入画布备份")}</button></span><button data-action="restore-previous">${tr("恢复导入前版本")}</button><input id="workspace-file" type="file" accept=".json,application/json" hidden></div><div class="dialog-actions"><button data-action="reset">${tr("重置为演示版")}</button><button class="danger" data-action="clear-all">${tr("清除所有内容")}</button></div>`,
       );
-      mountAiConfig();
-      $("#ai-enter-send").onchange = (e) => {
-        workspace.aiEnterToSend = e.target.checked;
-        save(null, [], e.target.checked);
-        syncAiSendHint();
-      };
+      assistant?.mountSettings();
       $("#workspace-file").onchange = importWorkspaceFile;
       $("#angle").onchange = (e) => {
         checkpoint();
@@ -2218,7 +1771,7 @@
       let index = workspace.canvases.findIndex((c) => c.id === id),
         settings = { ...state.settings };
       if (index < 0) return;
-      conversations.delete(id);
+      assistant?.forget(id);
       histories.delete(id);
       workspace.canvases.splice(index, 1);
       if (id !== activeCanvas.id) {
@@ -2321,7 +1874,7 @@
         close();
       } else if (a === "export-one") exportWorkspace(true);
       else if (a === "restore-previous") restorePrevious();
-      else if (a === "ai-stop") stopAI();
+      else if (a.startsWith("ai-")) assistant?.action(a, element);
       else if (a === "reconnect") reconnect();
       else if (a === "guides") {
         setGuideMode(!guideMode);
@@ -2336,14 +1889,7 @@
           setNoteMode(!noteMode);
           if (noteMode) toast(tr("点击画布空白处放置文本框，Esc 取消"));
         }
-      } else if (a === "ai-open") aiDialog();
-      else if (a === "ai-close") aiClose();
-      else if (a === "ai-new") aiNew();
-      else if (a === "ai-send") aiGenerate();
-      else if (["ai-insert", "ai-replace", "ai-apply"].includes(a))
-        applySuggestion(element?.dataset.index, a);
-      else if (a === "ai-copy") aiCopy(element?.dataset.index);
-      else if (a === "label-one") editOneLabel();
+      } else if (a === "label-one") editOneLabel();
       else if (a === "rename-canvas") renameCanvasDialog();
       else if (a === "confirm-rename-canvas") {
         if (renameCanvas($("#canvas-rename-input").value, canvasDialogId))
@@ -2354,7 +1900,9 @@
       } else if (a === "delete-canvas") deleteCanvasDialog();
       else if (a === "confirm-delete-canvas")
         deleteCurrentCanvas(canvasDialogId);
-      else if (a === "new-canvas") {
+      else if (a === "examples" && examples) {
+        examples.choose(dialog, close, createCanvas);
+      } else if (a === "new-canvas") {
         createCanvas();
       } else if (a === "labels") {
         setGuideMode(false);
@@ -2419,7 +1967,7 @@
       } else if (a === "confirm-reset") {
         setGuideMode(false);
         checkpoint();
-        state = demo();
+        state = examples ? examples.reset(activeCanvas.id) : demo();
         close();
         commit();
       } else if (a === "confirm-clear") {
@@ -2542,11 +2090,7 @@
       const pending = draft;
       draft = null;
       pending?.remove();
-      aiController?.abort();
-      aiController = null;
-      aiBusy = false;
-      aiConversation = [];
-      conversations.clear();
+      assistant?.reset();
       histories.clear();
       history = [];
       redoHistory = [];
@@ -3717,36 +3261,6 @@
       selectToken(token.dataset.token);
       editInline(token.dataset.token, token);
     });
-    document.addEventListener("keydown", (e) => {
-      if (
-        e.target.id !== "ai-text" ||
-        e.key !== "Enter" ||
-        e.isComposing ||
-        e.keyCode === 229 ||
-        e.altKey
-      )
-        return;
-      const modified = e.ctrlKey || e.metaKey;
-      if (workspace.aiEnterToSend === true) {
-        if (modified) {
-          e.preventDefault();
-          let input = e.target;
-          input.setRangeText(
-            "\n",
-            input.selectionStart,
-            input.selectionEnd,
-            "end",
-          );
-          input.dispatchEvent(new Event("input", { bubbles: true }));
-        } else if (!e.shiftKey) {
-          e.preventDefault();
-          aiGenerate();
-        }
-      } else if (modified && !e.shiftKey) {
-        e.preventDefault();
-        aiGenerate();
-      }
-    });
     document.addEventListener("focusin", (e) => {
       if (e.target.dataset.labelToken) {
         e.target.dataset.original = e.target.value;
@@ -4022,13 +3536,13 @@
       if (unchanged) {
         for (const id of changed) {
           histories.delete(id);
-          conversations.delete(id);
+          assistant?.forget(id);
         }
         next.canvases[next.canvases.indexOf(active)] = activeCanvas;
         next.activeId = active.id;
         workspace = next;
         renderCanvasList();
-        syncAiSendHint();
+        assistant?.syncAiSendHint();
       } else {
         resetWorkspace(next, active?.id);
         toast(tr("已同步另一页的修改"));
@@ -4042,7 +3556,7 @@
       $("#toast").classList.remove("show");
       render();
       renderNoteButton();
-      if (!$("#ai-panel").hidden) aiRender();
+      assistant?.refresh();
       draft?.refreshLanguage();
     });
     $("#rescue-import").onclick = settings;
@@ -4075,7 +3589,7 @@
     };
     $("#legacy-download").onclick = () => {
       try {
-        const raw = localStorage.getItem("youshu-workspaces-v2");
+        const raw = localStorage.getItem(XishuStore.legacyKey);
         if (raw)
           downloadBlob(
             new Blob(
@@ -4119,7 +3633,7 @@
       .load(fresh)
       .then(({ workspace, warnings }) => {
         try {
-          const active = sessionStorage.getItem("xishu-active");
+          const active = sessionStorage.getItem(XishuStore.activeKey);
           if (workspace.canvases.some((c) => c.id === active))
             workspace.activeId = active;
         } catch {}

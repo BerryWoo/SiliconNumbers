@@ -8,7 +8,8 @@ const XishuLocale = (() => {
       ? require("./messages.js")
       : XishuMessages;
   const languages = ["zh-CN", "zh-TW", "en", "ja", "ko", "es"];
-  const preference = "xishu-language";
+  const demo = globalThis.XishuDemo;
+  const preference = (demo?.prefix || "") + "xishu-language";
   let language = languages[0];
   let refresh;
   function translate(key, ...args) {
@@ -59,18 +60,21 @@ const XishuLocale = (() => {
   function init() {
     const select = document.getElementById("language");
     const update = staticLabels();
+    let saved;
     try {
-      const saved = localStorage.getItem(preference);
+      saved = localStorage.getItem(preference);
       if (languages.includes(saved)) language = saved;
     } catch {
       // The picker also works for the current tab if storage is disabled.
     }
+    if (demo) language = demo.language(languages, saved);
     select.value = language;
     update();
     select.addEventListener("change", () => {
       if (!languages.includes(select.value) || language === select.value)
         return;
       language = select.value;
+      demo?.changeLanguage(language);
       try {
         localStorage.setItem(preference, language);
       } catch {}

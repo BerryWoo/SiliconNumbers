@@ -17,7 +17,14 @@ for (const [key, row] of Object.entries(messages)) {
 }
 
 // Check the real call sites, including keys used only on error paths.
-for (const name of ["app", "model", "storage", "plans"]) {
+for (const name of [
+  "app",
+  "model",
+  "storage",
+  "plans",
+  "assistant",
+  "../pages/demo",
+]) {
   const source = fs.readFileSync(__dirname + "/../web/" + name + ".js", "utf8");
   for (const [, literal] of source.matchAll(/\btr\(\s*("(?:\\.|[^"\\])*")/g)) {
     const key = JSON.parse(literal);

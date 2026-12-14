@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:pages": "node scripts/build.mjs --pages",
     "test": "node tests/i18n.test.cjs && node tests/core.test.cjs && node tests/calculator.test.cjs && cd ai && node server.test.cjs",
     "start": "node scripts/serve.mjs",
     "release": "node scripts/build.mjs --release"

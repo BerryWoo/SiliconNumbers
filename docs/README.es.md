@@ -36,6 +36,8 @@ Abre [Silicon Numbers en tu equipo](http://127.0.0.1:4173/). La primera vez, la 
 
 Si ya tienes un ZIP, descomprímelo y abre una terminal en la carpeta principal. Ejecuta `npm start` si contiene `package.json` o `node start.mjs` si descargaste el paquete listo para usar. Ambos sirven una página estática local. Si el puerto está ocupado, usa `PORT=4174 npm start` o `PORT=4174 node start.mjs`. Al iniciar desde el código fuente se regenera `dist/web/`. Guarda los archivos personales en otra carpeta.
 
+**Demo en el navegador.** Ejecuta `npm run build:pages` y publica `dist/pages/` como sitio estático. Al abrirlo por primera vez verás el presupuesto del viaje en el idioma del navegador. También hay ejemplos de acampada y de jardinería. **Ejemplos** crea una copia y conserva tu trabajo. Los datos se guardan en el navegador. La demo no incluye el cliente de IA ni el servidor.
+
 ### Prueba la aplicación sin importar archivos
 
 1. En la primera fila de la demostración, haz doble clic en **96**, escribe **50** y pulsa Enter. El resultado cambia a **60** y se actualizan los dos repartos. Pulsa Ctrl+Z o Comando+Z para deshacer el cambio.
