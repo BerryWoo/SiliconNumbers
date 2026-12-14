@@ -2,8 +2,307 @@
   "format": "youshu-workspace",
   "version": 1,
   "workspace": {
-    "activeId": "camp",
+    "activeId": "trip",
     "canvases": [
+      {
+        "id": "trip",
+        "name": "旅行が 6 人から 5 人に",
+        "state": {
+          "rows": [
+            {
+              "id": "row-days",
+              "resultId": "sum-days",
+              "resultLabel": "",
+              "resultLinked": false,
+              "standalone": true,
+              "x": 78,
+              "y": 13,
+              "tokens": [
+                {
+                  "id": "tripDays",
+                  "type": "num",
+                  "value": "3",
+                  "label": "日数"
+                }
+              ]
+            },
+            {
+              "id": "row-people",
+              "resultId": "sum-people",
+              "resultLabel": "",
+              "resultLinked": false,
+              "standalone": true,
+              "x": 366,
+              "y": 13,
+              "tokens": [
+                {
+                  "id": "travelers",
+                  "type": "num",
+                  "value": "6",
+                  "label": "人数"
+                }
+              ]
+            },
+            {
+              "id": "row-cap",
+              "resultId": "sum-cap",
+              "resultLabel": "",
+              "resultLinked": false,
+              "standalone": true,
+              "x": 676,
+              "y": 13,
+              "tokens": [
+                {
+                  "id": "tripBudget",
+                  "type": "num",
+                  "value": "800",
+                  "label": "1 人の予算"
+                }
+              ]
+            },
+            {
+              "id": "row-lodging",
+              "resultId": "sum-lodging",
+              "resultLabel": "宿泊費",
+              "resultLinked": true,
+              "x": 24,
+              "y": 328,
+              "tokens": [
+                {
+                  "id": "nightRate",
+                  "type": "num",
+                  "value": "750",
+                  "label": "1 泊"
+                },
+                {
+                  "id": "tripOp0",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "nights",
+                  "type": "num",
+                  "value": "2",
+                  "label": "泊数"
+                }
+              ]
+            },
+            {
+              "id": "row-van",
+              "resultId": "sum-van",
+              "resultLabel": "車代",
+              "resultLinked": true,
+              "x": 24,
+              "y": 424,
+              "tokens": [
+                {
+                  "id": "vanRate",
+                  "type": "num",
+                  "value": "300",
+                  "label": "1 日"
+                },
+                {
+                  "id": "tripOp1",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "tripRef2",
+                  "type": "ref",
+                  "source": "tripDays",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "row-meals",
+              "resultId": "sum-meals",
+              "resultLabel": "食費",
+              "resultLinked": true,
+              "x": 24,
+              "y": 232,
+              "tokens": [
+                {
+                  "id": "mealRate",
+                  "type": "num",
+                  "value": "80",
+                  "label": "食費／日"
+                },
+                {
+                  "id": "tripOp3",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "tripRef4",
+                  "type": "ref",
+                  "source": "tripDays",
+                  "label": ""
+                },
+                {
+                  "id": "tripOp5",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "tripRef6",
+                  "type": "ref",
+                  "source": "travelers",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "row-tickets",
+              "resultId": "sum-tickets",
+              "resultLabel": "入場料計",
+              "resultLinked": true,
+              "x": 24,
+              "y": 104,
+              "tokens": [
+                {
+                  "id": "passRate",
+                  "type": "num",
+                  "value": "120",
+                  "label": "入場料"
+                },
+                {
+                  "id": "tripOp7",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "tripRef8",
+                  "type": "ref",
+                  "source": "travelers",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "row-total",
+              "resultId": "sum-total",
+              "resultLabel": "合計",
+              "resultLinked": true,
+              "x": 456,
+              "y": 104,
+              "tokens": [
+                {
+                  "id": "tripRef9",
+                  "type": "ref",
+                  "source": "sum-lodging",
+                  "label": ""
+                },
+                {
+                  "id": "tripOp10",
+                  "type": "op",
+                  "value": "+"
+                },
+                {
+                  "id": "tripRef11",
+                  "type": "ref",
+                  "source": "sum-van",
+                  "label": ""
+                },
+                {
+                  "id": "tripOp12",
+                  "type": "op",
+                  "value": "+"
+                },
+                {
+                  "id": "tripRef13",
+                  "type": "ref",
+                  "source": "sum-meals",
+                  "label": ""
+                },
+                {
+                  "id": "tripOp14",
+                  "type": "op",
+                  "value": "+"
+                },
+                {
+                  "id": "tripRef15",
+                  "type": "ref",
+                  "source": "sum-tickets",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "row-each",
+              "resultId": "sum-each",
+              "resultLabel": "1 人分",
+              "resultLinked": true,
+              "x": 456,
+              "y": 232,
+              "tokens": [
+                {
+                  "id": "tripRef16",
+                  "type": "ref",
+                  "source": "sum-total",
+                  "label": ""
+                },
+                {
+                  "id": "tripOp17",
+                  "type": "op",
+                  "value": "÷"
+                },
+                {
+                  "id": "tripRef18",
+                  "type": "ref",
+                  "source": "travelers",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "row-balance",
+              "resultId": "sum-balance",
+              "resultLabel": "1 人の残額",
+              "resultLinked": false,
+              "x": 456,
+              "y": 328,
+              "tokens": [
+                {
+                  "id": "tripRef19",
+                  "type": "ref",
+                  "source": "tripBudget",
+                  "label": ""
+                },
+                {
+                  "id": "tripOp20",
+                  "type": "op",
+                  "value": "-"
+                },
+                {
+                  "id": "tripRef21",
+                  "type": "ref",
+                  "source": "sum-each",
+                  "label": ""
+                }
+              ]
+            }
+          ],
+          "notes": [
+            {
+              "id": "baseline",
+              "x": 481,
+              "y": 418,
+              "title": "当初の計画  ·  1 人 760 元",
+              "text": "1 人がキャンセル。6 を 5 に変更。\n1 人 800 元で足りる？"
+            }
+          ],
+          "settings": {
+            "angle": "rad",
+            "decimals": 2,
+            "dark": false
+          },
+          "guides": [],
+          "graphs": [],
+          "activeRow": null,
+          "selected": null
+        }
+      },
       {
         "id": "camp",
         "name": "週末のキャンプ予算",

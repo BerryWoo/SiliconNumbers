@@ -2,8 +2,307 @@
   "format": "youshu-workspace",
   "version": 1,
   "workspace": {
-    "activeId": "camp",
+    "activeId": "trip",
     "canvases": [
+      {
+        "id": "trip",
+        "name": "6명에서 5명으로 줄면?",
+        "state": {
+          "rows": [
+            {
+              "id": "row-days",
+              "resultId": "sum-days",
+              "resultLabel": "",
+              "resultLinked": false,
+              "standalone": true,
+              "x": 78,
+              "y": 13,
+              "tokens": [
+                {
+                  "id": "tripDays",
+                  "type": "num",
+                  "value": "3",
+                  "label": "일수"
+                }
+              ]
+            },
+            {
+              "id": "row-people",
+              "resultId": "sum-people",
+              "resultLabel": "",
+              "resultLinked": false,
+              "standalone": true,
+              "x": 366,
+              "y": 13,
+              "tokens": [
+                {
+                  "id": "travelers",
+                  "type": "num",
+                  "value": "6",
+                  "label": "인원"
+                }
+              ]
+            },
+            {
+              "id": "row-cap",
+              "resultId": "sum-cap",
+              "resultLabel": "",
+              "resultLinked": false,
+              "standalone": true,
+              "x": 676,
+              "y": 13,
+              "tokens": [
+                {
+                  "id": "tripBudget",
+                  "type": "num",
+                  "value": "800",
+                  "label": "1인 예산"
+                }
+              ]
+            },
+            {
+              "id": "row-lodging",
+              "resultId": "sum-lodging",
+              "resultLabel": "숙박비",
+              "resultLinked": true,
+              "x": 24,
+              "y": 328,
+              "tokens": [
+                {
+                  "id": "nightRate",
+                  "type": "num",
+                  "value": "750",
+                  "label": "1박 요금"
+                },
+                {
+                  "id": "tripOp0",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "nights",
+                  "type": "num",
+                  "value": "2",
+                  "label": "숙박 일수"
+                }
+              ]
+            },
+            {
+              "id": "row-van",
+              "resultId": "sum-van",
+              "resultLabel": "차량비",
+              "resultLinked": true,
+              "x": 24,
+              "y": 424,
+              "tokens": [
+                {
+                  "id": "vanRate",
+                  "type": "num",
+                  "value": "300",
+                  "label": "하루 요금"
+                },
+                {
+                  "id": "tripOp1",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "tripRef2",
+                  "type": "ref",
+                  "source": "tripDays",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "row-meals",
+              "resultId": "sum-meals",
+              "resultLabel": "식비",
+              "resultLinked": true,
+              "x": 24,
+              "y": 232,
+              "tokens": [
+                {
+                  "id": "mealRate",
+                  "type": "num",
+                  "value": "80",
+                  "label": "하루 식비"
+                },
+                {
+                  "id": "tripOp3",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "tripRef4",
+                  "type": "ref",
+                  "source": "tripDays",
+                  "label": ""
+                },
+                {
+                  "id": "tripOp5",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "tripRef6",
+                  "type": "ref",
+                  "source": "travelers",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "row-tickets",
+              "resultId": "sum-tickets",
+              "resultLabel": "입장료",
+              "resultLinked": true,
+              "x": 24,
+              "y": 104,
+              "tokens": [
+                {
+                  "id": "passRate",
+                  "type": "num",
+                  "value": "120",
+                  "label": "입장권"
+                },
+                {
+                  "id": "tripOp7",
+                  "type": "op",
+                  "value": "×"
+                },
+                {
+                  "id": "tripRef8",
+                  "type": "ref",
+                  "source": "travelers",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "row-total",
+              "resultId": "sum-total",
+              "resultLabel": "총비용",
+              "resultLinked": true,
+              "x": 456,
+              "y": 104,
+              "tokens": [
+                {
+                  "id": "tripRef9",
+                  "type": "ref",
+                  "source": "sum-lodging",
+                  "label": ""
+                },
+                {
+                  "id": "tripOp10",
+                  "type": "op",
+                  "value": "+"
+                },
+                {
+                  "id": "tripRef11",
+                  "type": "ref",
+                  "source": "sum-van",
+                  "label": ""
+                },
+                {
+                  "id": "tripOp12",
+                  "type": "op",
+                  "value": "+"
+                },
+                {
+                  "id": "tripRef13",
+                  "type": "ref",
+                  "source": "sum-meals",
+                  "label": ""
+                },
+                {
+                  "id": "tripOp14",
+                  "type": "op",
+                  "value": "+"
+                },
+                {
+                  "id": "tripRef15",
+                  "type": "ref",
+                  "source": "sum-tickets",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "row-each",
+              "resultId": "sum-each",
+              "resultLabel": "1인 비용",
+              "resultLinked": true,
+              "x": 456,
+              "y": 232,
+              "tokens": [
+                {
+                  "id": "tripRef16",
+                  "type": "ref",
+                  "source": "sum-total",
+                  "label": ""
+                },
+                {
+                  "id": "tripOp17",
+                  "type": "op",
+                  "value": "÷"
+                },
+                {
+                  "id": "tripRef18",
+                  "type": "ref",
+                  "source": "travelers",
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": "row-balance",
+              "resultId": "sum-balance",
+              "resultLabel": "1인 잔액",
+              "resultLinked": false,
+              "x": 456,
+              "y": 328,
+              "tokens": [
+                {
+                  "id": "tripRef19",
+                  "type": "ref",
+                  "source": "tripBudget",
+                  "label": ""
+                },
+                {
+                  "id": "tripOp20",
+                  "type": "op",
+                  "value": "-"
+                },
+                {
+                  "id": "tripRef21",
+                  "type": "ref",
+                  "source": "sum-each",
+                  "label": ""
+                }
+              ]
+            }
+          ],
+          "notes": [
+            {
+              "id": "baseline",
+              "x": 481,
+              "y": 418,
+              "title": "처음 계획  ·  1인당 760위안",
+              "text": "한 명이 빠졌어요. 6을 5로 바꿔요.\n1인당 800위안이면 충분할까요?"
+            }
+          ],
+          "settings": {
+            "angle": "rad",
+            "decimals": 2,
+            "dark": false
+          },
+          "guides": [],
+          "graphs": [],
+          "activeRow": null,
+          "selected": null
+        }
+      },
       {
         "id": "camp",
         "name": "주말 캠핑 예산",

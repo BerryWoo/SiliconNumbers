@@ -54,14 +54,52 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Static) as server, sync_playwright() 
         for path in files:
             assert bundle.read(prefix + "/" + path) == (ROOT / path).read_bytes(), path
     assert (ROOT / "dist/web/LICENSE.txt").read_bytes() == license_text
-    readme = (ROOT / "README.md").read_text()
-    images = re.findall(r"!\[[^\]]+\]\((docs/images/[^)]+)\)", readme)
-    assert len(set(images)) >= 5
-    for name in images:
-        assert (ROOT / name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
-    page.locator("[data-action=settings]").click()
-    page.once("dialog", lambda dialog: dialog.accept())
-    page.locator("#workspace-file").set_input_files(ROOT / "docs/examples.json")
+    # Check the image and backup that readers actually reach in each language.
+    # Leave the Simplified Chinese backup open for the camping and garden tests.
+    initial = ["1500", "900", "1440", "720", "4560", "760", "40"]
+    changed = ["1500", "900", "1200", "600", "4200", "840", "-40"]
+    results = page.locator(".result")
+    for lang in ("en", "zh-TW", "ja", "ko", "es", "zh-CN"):
+        readme = ROOT / ("README.md" if lang == "en" else f"docs/README.{lang}.md")
+        text = readme.read_text()
+        images = [readme.parent / src for src in re.findall(r"!\[[^\]]+\]\(([^)]+)\)", text)]
+        folder = ROOT / "docs/images"
+        localized = folder if lang == "zh-CN" else folder / lang
+        assert images[0] == localized / "trip.gif", lang
+        gif = images[0].read_bytes()
+        assert gif.startswith(b"GIF89a") and b"NETSCAPE2.0\x03\x01\x00\x00" in gif, lang
+        assert len(gif) <= 1_500_000, lang
+        screenshots = {localized / f"{name}.png" for name in ("budget", "menu", "slider", "area")}
+        assert screenshots | {folder / "spanish.png"} <= set(images), lang
+        for image in images[1:]:
+            assert image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), image
+
+        sample = ROOT / "docs" / ("examples.json" if lang == "zh-CN" else f"examples.{lang}.json")
+        assert f"]({sample.relative_to(readme.parent).as_posix()})" in text, lang
+        workspace = json.loads(sample.read_text())["workspace"]
+        assert workspace["activeId"] == "trip"
+        assert [canvas["id"] for canvas in workspace["canvases"]] == ["trip", "camp", "garden"]
+        page.select_option("#language", lang)
+        page.locator("[data-action=settings]").click()
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.locator("#workspace-file").set_input_files(sample)
+        expect(page.locator("#canvas-title")).to_have_text(workspace["canvases"][0]["name"])
+        expect(results).to_have_text(initial)
+        travelers = page.locator("[data-token=travelers]")
+        travelers.click()
+        expect(page.locator("#links path")).to_have_count(3)
+        travelers.dblclick()
+        editor = page.locator(".inline-number")
+        expect(editor).to_have_value("6")
+        editor.fill("5")
+        expect(results).to_have_text(changed)
+        editor.press("Enter")
+        expect(editor).to_have_count(0)
+        expect(results).to_have_text(changed)
+        page.keyboard.press("Control+z")
+        expect(results).to_have_text(initial)
+
+    page.locator("[data-canvas=camp]").click()
     expect(page.locator(".result")).to_have_text(["510", "480", "1200", "200"])
     page.select_option("#language", "es")
     expect(page.locator(".sheet-head [data-action=insert-note]")).to_have_text("Añadir nota")
@@ -91,4 +129,4 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Static) as server, sync_playwright() 
     expect(page.locator('.license-notice a[href="THIRD_PARTY_NOTICES.txt"]')).to_have_count(1)
     browser.close()
     server.shutdown()
-    print("License, exact source download, responsive header, documentation screenshots and both examples passed")
+    print("License, exact source download, responsive header, six localized guides and all three examples passed")

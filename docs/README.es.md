@@ -2,9 +2,25 @@
 
 [English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español**
 
-Silicon Numbers es un lienzo de cálculo para el navegador. Arrastra el resultado de una expresión a otra para enlazarlas. Al cambiar un número, verás cómo se actualizan los resultados relacionados. Puedes añadir notas, ordenar varias filas con guías, trazar gráficas y guardar tu trabajo en JSON, PNG o PDF.
+Silicon Numbers es un lienzo de cálculo para el navegador. Arrastra un resultado a otra operación para vincularlas.
 
-![Presupuesto de acampada. El total seleccionado de 1200 se enlaza con la última fila para repartirlo entre seis personas.](images/es/budget.png)
+## Si viaja una persona menos, ¿por qué paga cada una 80 yuanes más?
+
+Seis amigos planean un viaje de tres días con **800 yuanes por persona**. Uno cancela. Haz doble clic en el **6** de **Personas** y escribe **5**. Se actualizan las entradas, la comida, el total, el coste por persona y el saldo.
+
+![Al pasar de 6 a 5 personas, el total baja de 4560 a 4200 yuanes. El coste por persona sube de 760 a 840 yuanes y supera el presupuesto en 40.](images/es/trip.gif)
+
+| Presupuesto en yuanes | 6 personas | 5 personas | Cambio |
+| --- | ---: | ---: | ---: |
+| Total | 4560 | 4200 | −360 |
+| Por persona | 760 | **840** | +80 |
+| Saldo por persona | Sobran 40 | **Faltan 40** | −80 |
+
+El grupo ahorra 360 yuanes en comida (80 × 3 días) y una entrada (120 yuanes). El alojamiento (750 × 2 noches) y la furgoneta (300 × 3 días) siguen costando **2400 yuanes**. Al repartirlos entre cinco, la parte de cada uno sube de 400 a 480 yuanes.
+
+> **Al importar se reemplazan todos los lienzos guardados en este navegador para este sitio.** Expórtalos antes de continuar o usa otro perfil del navegador.
+
+Abre los [tres lienzos de ejemplo](examples.es.json) y pulsa **Download raw file** en GitHub. En la aplicación, elige **Ajustes → Importar copia** y selecciona el archivo JSON. Verás primero el presupuesto del viaje.
 
 ## Inicio rápido
 
@@ -29,11 +45,9 @@ Si ya tienes un ZIP, descomprímelo y abre una terminal en la carpeta principal.
 
 ## ¿Cuánto cuesta la acampada por persona?
 
-Seis personas calculan 85 yuanes por persona para la comida, 480 yuanes en total para alquilar dos tiendas y 210 yuanes para el viaje de ida y vuelta. Haz clic en **1200** en la tercera fila. La línea muestra cómo la última fila usa el total y lo divide entre seis. Cada persona paga **200 yuanes**.
+Abre **Acampada** en el archivo de ejemplo. Seis personas calculan 85 yuanes por persona para la comida, 480 yuanes en total para alquilar dos tiendas y 210 yuanes para el viaje de ida y vuelta. Haz clic en **1200** en la tercera fila. La línea muestra cómo la última fila usa el total y lo divide entre seis. Cada persona paga **200 yuanes**.
 
-> **Al importar se reemplazan todos los lienzos guardados en este navegador para este sitio.** Expórtalos antes de continuar o usa otro perfil del navegador.
-
-Descarga los [dos lienzos de ejemplo](examples.es.json) y abre el JSON desde **Ajustes → Importar copia**. Las capturas muestran el uso de ese archivo en la aplicación web.
+![Presupuesto de acampada. El total seleccionado de 1200 se enlaza con la última fila para repartirlo entre seis personas.](images/es/budget.png)
 
 ### ¿Cuánto se puede gastar en comida con un límite de 220 yuanes por persona?
 

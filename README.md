@@ -2,9 +2,25 @@
 
 **English** · [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Español](docs/README.es.md)
 
-Silicon Numbers is a browser-based math canvas. Drag a result into another expression to link them, then change one number and watch the rest update. Add notes, arrange related rows with guides, plot a curve, or export your work as JSON, PNG or PDF.
+Silicon Numbers is a math canvas for your browser. Drag a result into another calculation to link the two.
 
-![Weekend camping budget. The selected total of 1200 feeds the last row, which divides it by six.](docs/images/en/budget.png)
+## One fewer traveler. Why does everyone pay ¥80 more?
+
+Six friends plan a three-day trip on **¥800 each**. One drops out. Double-click **6** under **Travelers** and type **5**. That one edit recalculates five results, from the ticket bill to the budget left per person.
+
+![Changing 6 travelers to 5 lowers the total from ¥4,560 to ¥4,200. Each person now pays ¥840 instead of ¥760, going ¥40 over budget.](docs/images/en/trip.gif)
+
+| Trip budget | 6 travelers | 5 travelers | Change |
+| --- | ---: | ---: | ---: |
+| Total | ¥4,560 | ¥4,200 | −¥360 |
+| Per person | ¥760 | **¥840** | +¥80 |
+| Balance per person | ¥40 left | **¥40 over** | −¥80 |
+
+The group saves ¥360 on meals (¥80 × 3 days) and one ¥120 ticket. The rental home (¥750 × 2 nights) and van (¥300 × 3 days) still cost **¥2,400**. Splitting that bill five ways raises each share from ¥400 to ¥480.
+
+> **Importing replaces every canvas stored for this site in this browser.** Export all canvases first or use a separate browser profile.
+
+Open the [three sample canvases](docs/examples.en.json) and select **Download raw file** on GitHub. In the app, choose **Settings → Import backup** and select the JSON file. The trip opens first.
 
 ## Quick start
 
@@ -29,11 +45,9 @@ Already downloaded a ZIP? Run `npm start` in the source folder with `package.jso
 
 ## How much does a camping trip cost per person?
 
-Six campers budget 85 yuan each for food, 480 yuan for two tents and 210 yuan for travel. Click **1200** in the third row. The line shows where the last row gets its total before dividing it by six. Each person pays **200 yuan**.
+Switch to **Weekend camping** in the sample file. Six campers budget 85 yuan each for food, 480 yuan for two tents and 210 yuan for travel. Click **1200** in the third row. The line shows where the last row gets its total before dividing it by six. Each person pays **200 yuan**.
 
-> **Importing replaces every canvas stored for this site in this browser.** Export all canvases first or use a separate browser profile.
-
-Download the [two example canvases](docs/examples.en.json) and open the JSON file with **Settings → Import backup**. These screenshots were captured in the web app using that file.
+![Weekend camping budget. The selected total of 1200 feeds the last row, which divides it by six.](docs/images/en/budget.png)
 
 ### What if each camper can spend 220 yuan?
 
